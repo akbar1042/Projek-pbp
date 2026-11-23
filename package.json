@@ -1,15 +1,17 @@
 {
   "dependencies": {
+    "cors": "^2.8.6",
     "express": "^5.3.0",
     "mysql2": "^3.24.6",
-    "nodemon": "^3.1.11"
+    "nodemon": "^3.1.11",
+    "path": "^0.12.7"
   },
   "name": "belajar-express",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "nodemon index.js",
+    "start": "nodemon backend/index.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
