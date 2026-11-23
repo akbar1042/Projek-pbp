@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <header>
+        <nav>
+            <h1>IMTF Pedia</h1>
+            <h4>Top up tercepat, termurah, banyak promo</h4>
+            <form id="searchForm">
+                <input type="search" placeholder="Cari game di sini" aria-label="Pencarian">
+                <button type="submit">Cari</button>
+            </form>
+            <button id="login-Btn" type="button">Login</button>
+        </nav>
+    </header>
+    <main>
+        <div id="gambarGame">
+            <p id="nama_game"></p>
+            <p id="nama_publisher"></p>
+        </div>
+    </main>
+
+    <script>
+        async function ambilData(){
+            const gambars = document.getElementById('gambarGame');
+            const params = new URLSearchParams(window.location.search);
+
+            const slug = window.location.pathname.split("/").filter(Boolean).pop();
+
+            try{
+                const response = await fetch(`/api/games/${slug}`)
+                if(!response.ok) throw new Error('Terjadi kesalahan di server')
+                
+                const data = await response.json();
+                
+                data[0].payload.forEach(element => {
+                    const img = document.createElement('img');
+                    const nama_game = document.createElement('pre');
+                    const nama_publisher = document.createElement('pre');
+                    const card = document.createElement('a')
+                    card.className = 'game-card';
+                    card.href = element.slug ? `/games/${element.slug}` : '#';
+
+                    img.src = element.thumbnail_url;
+                    img.alt = element.name;
+
+                    nama_game.textContent = element.name;
+                    nama_publisher.textContent = element.publisher
+
+                    card.appendChild(img);
+                    card.appendChild(nama_game);
+                    card.appendChild(nama_publisher);
+                    gambars.appendChild(card);
+                });
+            }catch(error){
+                console.error('Gagal mengambil data: ', error)
+            }
+        }
+
+        ambilData();
+    </script>
+</body>
+</html>

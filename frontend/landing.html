@@ -40,10 +40,8 @@
         </pre>
         <h2>Games</h2>
         <div id="gambarGame">
-            <div id="gameCard">
-                <p id="nama_game"></p>
-                <p id="nama_publisher"></p>
-            </div>
+            <p id="nama_game"></p>
+            <p id="nama_publisher"></p>
         </div>
     
         <h2>Dukungan pelanggan</h2>
@@ -84,7 +82,7 @@
             const gambars = document.getElementById('gambarGame');
 
             try{
-                const response = await fetch('http://localhost:3000/api/games')
+                const response = await fetch('/api/games')
                 if(!response.ok) throw new Error('Terjadi kesalahan di server')
                 
                 const data = await response.json();

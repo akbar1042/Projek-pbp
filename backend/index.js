@@ -5,12 +5,10 @@ const db = require('./connection');
 const response = require('./response');
 const app = express();
 const rupiah = require('./formatRupiah');
-const FRONTEND = "http://127.0.0.1:5500";
+const FRONTEND = "http://127.0.0.1:3000";
 
 app.use(express.json());
-app.use(cors({
-    origin: FRONTEND,
-}));
+app.use(cors());
 app.use(express.static(path.join(__dirname, '../frontend')));
 PORT = 3000;
 
@@ -36,18 +34,27 @@ app.get('/api/games/:slug', async (req,res)=>{
         const {slug} = req.params;
         const [kategori] = await db.execute(`
                                             SELECT 
+                                            	product_categories.id_game,
                                                 product_categories.id_category,
-                                                product_categories.id_game,
-                                                product_categories.name AS category_name, 
-                                                games.id_game, 
-                                                games.name AS games_name, 
-                                                games.slug, 
-                                                games.thumbnail_url
+                                            	product_categories.name AS nama_kategori, 
+                                            	games.id_game, 
+                                                games.name AS nama_game,  
+                                            	games.thumbnail_url,
+                                                products.id_category,
+                                                products.name AS nama_produk,
+                                                products.sku_code,
+                                                products.base_amount,
+                                                products.bonus_amount,
+                                                products.price,
+                                                products.sort_order,
+                                                products.is_active AS isAktifproduk
                                             FROM product_categories
                                             INNER JOIN games
-                                                ON product_categories.id_game = games.id_game 
-                                            WHERE games.slug = ?
-                                            ORDER BY product_categories.sort_order DESC;`, [slug]
+                                            	ON product_categories.id_game = games.id_game 
+                                            INNER JOIN products
+                                            	on product_categories.id_category = products.id_category
+                                            WHERE games.slug = 'mobile-legends' AND products.is_active = 1
+                                            ORDER BY product_categories.sort_order DESC, products.sort_order ASC;`, [slug]
                                         );
         const hasil = []
 
@@ -56,14 +63,17 @@ app.get('/api/games/:slug', async (req,res)=>{
         }
 
         for (const product of kategori){
-            const [products]= await db.execute('SELECT id_product, name, price FROM products WHERE id_category = ?', [product.id_category]);
             hasil.push({
-                id_category: product.id_category,
-                name: product.category_name,
-                product: products
+                nama_game: product.nama_game,
+                nama_category: product.nama_kategori,
+                nama_produk: product.nama_produk,
+                sku_code: product.sku_code,
+                base_amount: product.base_amount,
+                bonus_amount: product.bonus_amount,
+                harga: product.price
             })
         }
-        response(200, hasil, "Product", res);
+        response(200, hasil, "Products", res);
 
     }catch (err){
         response(500, '', err.message, res);
