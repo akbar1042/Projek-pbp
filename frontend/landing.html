@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMTF Pedia</title>
+</head>
+<body>
+    <header>
+        <nav>
+            <h1>IMTF Pedia</h1>
+            <h4>Top up tercepat, termurah, banyak promo</h4>
+            <form id="searchForm">
+                <input type="search" placeholder="Cari game di sini" aria-label="Pencarian">
+                <button type="submit">Cari</button>
+            </form>
+            <button id="login-Btn" type="button">Login</button>
+        </nav>
+    </header>
+
+    <main>
+        <pre>INI ADALAH BAGIAN HERO BANNER
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+            sekitar sampai sinian lah (atur gae css bos)
+        </pre>
+        <h2>Games</h2>
+        <div id="gambarGame">
+            <div id="gameCard">
+                <p id="nama_game"></p>
+                <p id="nama_publisher"></p>
+            </div>
+        </div>
+    
+        <h2>Dukungan pelanggan</h2>
+        <p>Hubungi kami</p>
+        <ul>
+            <li>whatsapp</li>
+            <li>instagram</li>
+            <li>email</li>
+        </ul>
+    
+        <section>
+            <h3>User Terms</h3>
+            <p>
+                IMTF Pedia akan menyediakan halaman situs web terpisah yang mudah diakses untuk memuat Syarat dan Ketentuan Situs Web, 
+                Syarat Pengguna atau Syarat Produk, Kebijakan Privasi, Kebijakan Pengembalian Dana dan Pembatalan, Kebijakan Pengiriman Produk Digital, 
+                informasi Kontak atau Dukungan Pelanggan, serta ketentuan mengenai Pengaduan atau Pelaporan Aktivitas Ilegal. Halaman-halaman ini ditujukan 
+                untuk memenuhi ekspektasi dalam ekosistem e-commerce global, mitra pembayaran, dan asosiasi kartu terkait transparansi serta perlindungan pengguna.
+            </p>
+        </section>
+        <section>
+            <h3>Privacy Policy</h3>
+            <p>
+                Di IMTF Pedia, kami berkomitmen untuk melindungi Informasi Pribadi Anda saat Anda mengakses atau menggunakan situs web, produk, dan 
+                layanan kami. Kami menyadari bahwa ketika Anda memberikan informasi mengenai diri Anda kepada kami, Anda memercayakan kami untuk 
+                menanganinya secara bertanggung jawab dan sesuai dengan hukum perlindungan data serta privasi yang berlaku, termasuk General Data 
+                Protection Regulation (GDPR), jika relevan.
+            </p>
+        </section>
+    </main>
+
+    <footer>
+
+    </footer>
+    <script>
+        const searchBar = document.getElementById('searchForm');
+
+        async function ambilData(){
+            const gambars = document.getElementById('gambarGame');
+
+            try{
+                const response = await fetch('http://localhost:3000/api/games')
+                if(!response.ok) throw new Error('Terjadi kesalahan di server')
+                
+                const data = await response.json();
+                
+                data[0].payload.forEach(element => {
+                    const img = document.createElement('img');
+                    const nama_game = document.createElement('pre');
+                    const nama_publisher = document.createElement('pre');
+                    const card = document.createElement('a')
+                    card.className = 'game-card';
+                    card.href = element.slug ? `/games/${element.slug}` : '#';
+
+                    img.src = element.thumbnail_url;
+                    img.alt = element.name;
+
+                    nama_game.textContent = element.name;
+                    nama_publisher.textContent = element.publisher
+
+                    card.appendChild(img);
+                    card.appendChild(nama_game);
+                    card.appendChild(nama_publisher);
+                    gambars.appendChild(card);
+                });
+            }catch(error){
+                console.error('Gagal mengambil data: ', error)
+            }
+        }
+
+        ambilData()
+    </script>
+</body>
+</html>
