@@ -6,4 +6,8 @@ function rupiah(angka) {
   }).format(angka);
 }
 
-window.rupiah = rupiah;
+if (typeof module !== 'undefined' && typeof module.exports !== 'undefined') {
+  module.exports = { rupiah };
+}else {
+  window.rupiah = rupiah;
+}
