@@ -102,15 +102,18 @@
         const slug = window.location.pathname.split("/").filter(Boolean).pop();
 
         try {
-            const response = await fetch(`/api/games/${slug}`);
-            if(!response.ok) throw new Error('Terjadi kesalahan di server');
-            const data = await response.json();
+            const product = await fetch(`/api/games/${slug}`);
+            const paymentMethod = await fetch('/api/paymentMethod');
+
+            if(!product.ok) throw new Error('Terjadi kesalahan di server');
+            const dataProduct = await product.json();
+            const dataMethod = await paymentMethod.json();
             
-            gambar.src = data[0].payload[0].thumbnail_url;
-            judul.textContent = data[0].payload[0].name;
-            publisher.textContent = data[0].payload[0].publisher;
+            gambar.src = dataProduct[0].payload[0].thumbnail_url;
+            judul.textContent = dataProduct[0].payload[0].name;
+            publisher.textContent = dataProduct[0].payload[0].publisher;
             
-            data[0].payload.slice(1, 15).forEach(element => {
+            dataProduct[0].payload.slice(1).forEach(element => {
                 const img = document.createElement('img');
                 const nama_produk = document.createElement('pre');
                 const harga_produk = document.createElement('pre');
@@ -144,7 +147,7 @@
                 produk.appendChild(card);
             });
 
-            data[0].payload.slice(16).forEach(element => {
+            dataMethod[0].payload.forEach(element => {
                 const img = document.createElement('img');
                 const nama_produk = document.createElement('pre');
                 const card = document.createElement('button');
