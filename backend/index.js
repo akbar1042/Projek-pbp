@@ -4,7 +4,6 @@ const path = require('path');
 const db = require('./connection');
 const response = require('./response');
 const app = express();
-const { rupiah } = require('../frontend/formatRupiah');
 const FRONTEND = "http://127.0.0.1:3000";
 
 app.use(express.json());
@@ -67,9 +66,9 @@ app.get('/api/games/:slug', async (req,res)=>{
                                             WHERE games.slug = ? AND products.is_active = 1
                                             ORDER BY product_categories.sort_order DESC, products.sort_order ASC`, [slug]
                                             );
-        const [metodePembayaran] = await db.execute('SELECT * FROM payment_methods')
 
         const hasil = []
+
         for(const product of judul){
             hasil.push(product)
         }
@@ -90,6 +89,18 @@ app.get('/api/games/:slug', async (req,res)=>{
             })
         }
 
+        response(200, hasil, "Products", res);
+        
+    }catch (err){
+        response(500, '', err.message, res);
+    }
+})
+
+app.get('/api/paymentMethod', async(req,res)=>{
+    try {
+        const [metodePembayaran] = await db.execute('SELECT * FROM payment_methods')
+        const hasil = [];
+
         for(const product of metodePembayaran){
             hasil.push({
                 namaMethod: product.name,
@@ -105,9 +116,8 @@ app.get('/api/games/:slug', async (req,res)=>{
             })
         }
 
-        response(200, hasil, "Products & Payment Methods", res);
-        
-    }catch (err){
+        response(200, hasil, "Payment Methods", res);
+    } catch (error) {
         response(500, '', err.message, res);
     }
 })
