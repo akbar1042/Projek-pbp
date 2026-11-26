@@ -1,67 +1,249 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <meta name="theme-color" content="#071a35">
+    <title>Top Up Game | IMTF Pedia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-    <header>
-        <nav>
-            <h1>IMTF Pedia</h1>
-            <h4>Top up tercepat, termurah, banyak promo</h4>
-            <form id="searchForm">
-                <input type="search" placeholder="Cari game di sini" aria-label="Pencarian">
-                <button type="submit">Cari</button>
-            </form>
-            <button id="login-Btn" type="button">Login</button>
+    <header class="site-header">
+        <nav class="navbar container">
+            <a class="brand" href="/landing.html"><span class="brand-mark"><i class="bi bi-gem"></i></span><span>IMTF<span class="brand-accent">PEDIA</span></span></a>
+            <div class="nav-links">
+                <a class="nav-link" href="/landing.html">Beranda</a>
+                <a class="nav-link active" href="/landing.html#games">Daftar Game</a>
+                <a class="nav-link" href="/landing.html#promo">Promo</a>
+            </div>
+            <a class="login-btn" href="/login.html"><i class="bi bi-person"></i> Login</a>
         </nav>
     </header>
-    <main>
-        <div id="gambarGame">
-            <p id="nama_game"></p>
-            <p id="nama_publisher"></p>
+
+    <main class="container game-page">
+        <div class="breadcrumb"><a href="/landing.html">Beranda</a><i class="bi bi-chevron-right"></i><span>Top Up Game</span></div>
+
+        <section class="game-hero-card">
+            <div class="game-identity">
+                <img id="gambarGame" src="" alt="Logo game">
+                <div><span class="section-kicker">HALAMAN TOP UP</span><h1 id="judul">Memuat game...</h1><p id="publisher"></p></div>
+            </div>
+            <div class="game-hero-badge"><i class="bi bi-shield-check"></i><span>Isi data dengan benar sebelum memesan</span></div>
+        </section>
+
+        <div class="checkout-layout">
+            <div class="checkout-main">
+                <section class="checkout-card">
+                    <div class="step-heading"><span class="step-number">1</span><div><h2>Data akun game</h2><p>Masukkan informasi akun yang diperlukan.</p></div></div>
+                    <form id="gameRequirement_Input" class="account-form">
+                        <!-- Form User ID dan Zone ID akan diisi dinamis sesuai kebutuhan game. -->
+                    </form>
+                    <p id="hasilPencarian" class="form-feedback"></p>
+                </section>
+
+                <section class="checkout-card">
+                    <div class="step-heading"><span class="step-number">2</span><div><h2>Pilih produk top up</h2><p>Pilih nominal atau paket yang kamu inginkan.</p></div></div>
+                    <div id="gambarProduk" class="product-grid"></div>
+                </section>
+
+                <section class="checkout-card">
+                    <div class="step-heading"><span class="step-number">3</span><div><h2>Metode pembayaran</h2><p>Pilih metode pembayaran yang tersedia.</p></div></div>
+                    <div id="metodePembayaran" class="payment-grid"></div>
+                </section>
+            </div>
+
+            <aside class="order-summary">
+                <div class="summary-heading"><i class="bi bi-receipt"></i><h2>Ringkasan pesanan</h2></div>
+                <div id="belumPilih" class="summary-empty"><i class="bi bi-bag"></i><strong>Belum ada produk dipilih</strong><span>Pilih produk untuk melihat ringkasan.</span></div>
+                <div class="summary-details">
+                    <div class="summary-product"><span>Produk</span><strong id="namaProduk">-</strong></div>
+                    <div class="summary-row"><span>Metode pembayaran</span><strong id="namaMetode">-</strong></div>
+                    <div class="summary-row"><span>Harga produk</span><strong id="hargaProduk">-</strong></div>
+                    <div class="summary-row"><span>Biaya admin</span><strong id="feeProduk">-</strong></div>
+                    <div class="summary-total"><span>Total pembayaran</span><strong id="totalBayar">-</strong></div>
+                    <button id="btnOrder" class="order-button" type="button" style="display:none;">Pesan Sekarang <i class="bi bi-arrow-right"></i></button>
+                </div>
+                <p class="summary-note"><i class="bi bi-info-circle"></i> Pastikan pilihan produk dan metode pembayaran sudah sesuai.</p>
+            </aside>
         </div>
     </main>
 
+    <footer class="site-footer compact-footer">
+        <div class="container footer-bottom">© 2026 IMTF Pedia. Semua hak dilindungi.</div>
+    </footer>
+
+    <script src="/formatRupiah.js"></script>
     <script>
-        async function ambilData(){
-            const gambars = document.getElementById('gambarGame');
-            const params = new URLSearchParams(window.location.search);
+    let hargaProdukDipilih = 0;
+    let metodeDipilih = null;
 
-            const slug = window.location.pathname.split("/").filter(Boolean).pop();
+    const fee = document.getElementById('feeProduk');
+    const totalBayar = document.getElementById('totalBayar');
 
-            try{
-                const response = await fetch(`/api/games/${slug}`)
-                if(!response.ok) throw new Error('Terjadi kesalahan di server')
-                
-                const data = await response.json();
-                
-                data[0].payload.forEach(element => {
-                    const img = document.createElement('img');
-                    const nama_game = document.createElement('pre');
-                    const nama_publisher = document.createElement('pre');
-                    const card = document.createElement('a')
-                    card.className = 'game-card';
-                    card.href = element.slug ? `/games/${element.slug}` : '#';
-
-                    img.src = element.thumbnail_url;
-                    img.alt = element.name;
-
-                    nama_game.textContent = element.name;
-                    nama_publisher.textContent = element.publisher
-
-                    card.appendChild(img);
-                    card.appendChild(nama_game);
-                    card.appendChild(nama_publisher);
-                    gambars.appendChild(card);
-                });
-            }catch(error){
-                console.error('Gagal mengambil data: ', error)
-            }
+    function updateRingkasan() {
+        if (!metodeDipilih) {
+            fee.textContent = "Biaya admin: " + rupiah(0);
+            totalBayar.textContent = "Total pembayaran: " + rupiah(hargaProdukDipilih);
+            return;
         }
 
-        ambilData();
+        let biayaAdmin = 0;
+        if (metodeDipilih.fee_percent) {
+            biayaAdmin = Number(hargaProdukDipilih) * Number(metodeDipilih.fee_percent);
+        } else {
+            biayaAdmin = Number(metodeDipilih.fee_flat) || 0;
+        }
+
+        const total = Number(hargaProdukDipilih) + biayaAdmin;
+        fee.textContent = "Biaya admin: " + rupiah(biayaAdmin);
+        totalBayar.textContent = "Total pembayaran: " + rupiah(total);
+    }
+
+    async function kirimData(sku) {
+        await fetch('/api/games/product', {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(sku)
+        });
+    }
+
+    async function ambilData() {
+        const gambar = document.getElementById('gambarGame');
+        const produk = document.getElementById('gambarProduk');
+        //   redesain tipis : container metode pembayaran dipisahkan dari container daftar produk.
+        const metodePembayaran = document.getElementById('metodePembayaran');
+        
+        const judul = document.getElementById('judul');
+        const publisher = document.getElementById('publisher');
+        const namaProduk = document.getElementById("namaProduk");
+        const hargaProduk = document.getElementById("hargaProduk");
+        const belumPilih = document.getElementById("belumPilih");
+        const order = document.getElementById('btnOrder');
+        const namaMetode = document.getElementById('namaMetode');
+        const slug = window.location.pathname.split("/").filter(Boolean).pop();
+
+        try {
+            const product = await fetch(`/api/games/${slug}`);
+            const paymentMethod = await fetch('/api/paymentMethod');
+            if (!product.ok) throw new Error('Terjadi kesalahan mengambil produk');
+
+            const dataProduct = await product.json();
+            const dataMethod = await paymentMethod.json();
+            // reden muaz: data game dan metode pembayaran dipisahkan agar lebih mudah diolah.
+            const gameData = dataProduct[0].payload;
+            const paymentData = dataMethod[0].payload;
+
+            gambar.src = gameData[0].thumbnail_url;
+            gambar.alt = gameData[0].name;
+            judul.textContent = gameData[0].name;
+            publisher.textContent = gameData[0].publisher || '';
+
+            // tambahan muaz UNTUK memilih misal emel perlu zone id sedangkan epep tidak
+            const formAkun = document.getElementById('gameRequirement_Input');
+
+            formAkun.innerHTML = '';
+
+         const userIdLabel = gameData[0].user_id_label || 'User ID';
+
+            formAkun.innerHTML = `
+                <div class="form-group">
+                    <label for="userId">${userIdLabel}</label>
+                    <input
+                        type="text"
+                        id="userId"
+                        name="userId"
+                        placeholder="Masukkan ${userIdLabel}"
+                        required
+                    >
+                </div>
+            `;
+
+            if (Number(gameData[0].requires_zone_id) === 1) {
+                formAkun.innerHTML += `
+                    <div class="form-group">
+                        <label for="zoneId">Zone ID</label>
+                        <input
+                            type="text"
+                            id="zoneId"
+                            name="zoneId"
+                            placeholder="Masukkan Zone ID"
+                            required
+                        >
+                    </div>
+                `;
+            }
+            // tak ganti tipis: Rendering produk diubah menjadi kartu interaktif dengan indikator produk terpilih.
+                        gameData.slice(1).forEach(element => {
+                const img = document.createElement('img');
+                const nama_produk = document.createElement('span');
+                const harga_produk = document.createElement('strong');
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'button-product-card';
+
+                card.addEventListener("click", () => {
+                    document.querySelectorAll('.button-product-card').forEach(item => item.classList.remove('selected'));
+                    card.classList.add('selected');
+                    hargaProdukDipilih = Number(element.harga);
+                    belumPilih.hidden = true;
+                    namaProduk.textContent = element.nama_produk;
+                    hargaProduk.textContent = rupiah(hargaProdukDipilih);
+                    updateRingkasan();
+                    document.querySelectorAll('.btnPayment').forEach(btn => btn.disabled = false);
+                });
+
+                img.src = element.url || '';
+                img.alt = element.nama_produk;
+                img.loading = 'lazy';
+                nama_produk.textContent = element.nama_produk;
+                harga_produk.textContent = rupiah(element.harga);
+                card.append(img, nama_produk, harga_produk);
+                produk.appendChild(card);
+            });
+// desin muaz tipis: metode pembayaran hanya menampilkan metode aktif dan menggunakan tampilan payment-option.
+            paymentData.filter(item => Number(item.is_active) === 1).forEach(element => {
+                const img = document.createElement('img');
+                const nama_produk = document.createElement('span');
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'btnPayment payment-option';
+                card.disabled = true;
+
+                card.addEventListener("click", () => {
+                    document.querySelectorAll('.btnPayment').forEach(item => item.classList.remove('selected'));
+                    card.classList.add('selected');
+                    metodeDipilih = {
+                        nama: element.name || element.namaMethod,
+                        fee_flat: element.fee_flat,
+                        fee_percent: element.fee_percent
+                    };
+                    namaMetode.textContent = metodeDipilih.nama;
+                    updateRingkasan();
+                    order.style.display = "flex";
+                });
+
+                if (element.url) {
+                    img.src = element.url;
+                    img.alt = element.name || element.namaMethod;
+                } else {
+                    img.alt = '';
+                    img.className = 'payment-image-placeholder';
+                }
+                nama_produk.textContent = element.name || element.namaMethod;
+                card.append(img, nama_produk);
+                metodePembayaran.appendChild(card);
+            });
+        } catch(error) {
+            console.error('Gagal mengambil data: ', error);
+            produk.innerHTML = '<p class="empty-state">Produk belum dapat dimuat. Silakan refresh halaman.</p>';
+        }
+    }
+
+    ambilData();
     </script>
 </body>
 </html>

@@ -1,7 +1,13 @@
-const rupiah = new Intl.NumberFormat('id-ID', {
+function rupiah(angka) {
+  return new Intl.NumberFormat('id-ID', {
     style: 'currency',
     currency: 'IDR',
-    minimumFractionDigits: 0,
-});
+    maximumFractionDigits: 0
+  }).format(angka);
+}
 
-module.exports = rupiah;
+if (typeof module !== 'undefined' && typeof module.exports !== 'undefined') {
+  module.exports = { rupiah };
+}else {
+  window.rupiah = rupiah;
+}

@@ -4,18 +4,23 @@ const path = require('path');
 const db = require('./connection');
 const response = require('./response');
 const app = express();
-const rupiah = require('./formatRupiah');
 const FRONTEND = "http://127.0.0.1:3000";
 
 app.use(express.json());
 app.use(cors());
 app.use(express.static(path.join(__dirname, '../frontend')));
+
+// tambahan muaz
+app.get('/formatRupiah.js', (req, res) => {
+    res.sendFile(path.join(__dirname, 'formatRupiah.js'));
+});
+
 PORT = 3000;
 
 // fetch ke sini buat ambil daftar game pada db
 app.get('/api/games', async (req, res)=>{
     try{
-        const [fields] = await db.execute('SELECT id_game, name, publisher, thumbnail_url, slug, is_active FROM games');
+        const [fields] = await db.execute('SELECT name, publisher, slug, thumbnail_url FROM games WHERE is_active = 1');
         
         response(201, fields, "Tabel games", res);
     }catch(err){
@@ -32,6 +37,21 @@ app.get('/games/:slug', (req, res)=>{
 app.get('/api/games/:slug', async (req,res)=>{
     try{
         const {slug} = req.params;
+        const [judul] = await db.execute(`
+                                            SELECT 
+                                                name, 
+                                                publisher, 
+                                                thumbnail_url,
+                    
+                                                user_id_label,
+                                                requires_zone_id
+
+
+                                            FROM games 
+                                            WHERE is_active = 1
+                                            AND slug = ?`, [slug]
+                                        );
+
         const [kategori] = await db.execute(`
                                             SELECT 
                                             	product_categories.id_game,
@@ -47,35 +67,68 @@ app.get('/api/games/:slug', async (req,res)=>{
                                                 products.bonus_amount,
                                                 products.price,
                                                 products.sort_order,
+                                                products.image_url,
                                                 products.is_active AS isAktifproduk
                                             FROM product_categories
                                             INNER JOIN games
                                             	ON product_categories.id_game = games.id_game 
                                             INNER JOIN products
                                             	on product_categories.id_category = products.id_category
-                                            WHERE games.slug = 'mobile-legends' AND products.is_active = 1
-                                            ORDER BY product_categories.sort_order DESC, products.sort_order ASC;`, [slug]
-                                        );
+                                            WHERE games.slug = ? AND products.is_active = 1
+                                            ORDER BY product_categories.sort_order DESC, products.sort_order ASC`, [slug]
+                                            );
+
         const hasil = []
 
+        for(const product of judul){
+            hasil.push(product)
+        }
+        
+        
         if(kategori.length === 0){
             return response(404, '', 'Game atau kategori tidak ditemukan', res);
         }
-
+        
         for (const product of kategori){
             hasil.push({
-                nama_game: product.nama_game,
-                nama_category: product.nama_kategori,
                 nama_produk: product.nama_produk,
                 sku_code: product.sku_code,
                 base_amount: product.base_amount,
                 bonus_amount: product.bonus_amount,
-                harga: product.price
+                harga: product.price,
+                url: product.image_url
             })
         }
-        response(200, hasil, "Products", res);
 
+        response(200, hasil, "Products", res);
+        
     }catch (err){
+        response(500, '', err.message, res);
+    }
+})
+
+app.get('/api/paymentMethod', async(req,res)=>{
+    try {
+        const [metodePembayaran] = await db.execute('SELECT * FROM payment_methods')
+        const hasil = [];
+
+        for(const product of metodePembayaran){
+            hasil.push({
+                namaMethod: product.name,
+                code: product.code,
+                type: product.type,
+                url: product.logo_url,
+                fee_flat: product.fee_flat,
+                fee_percent: Number(product.fee_percent),
+                min: product.min_amount,
+                max: product.max_amount,
+                is_active: product.is_active,
+                sort_order: product.sort_order
+            })
+        }
+
+        response(200, hasil, "Payment Methods", res);
+    } catch (error) {
         response(500, '', err.message, res);
     }
 })
