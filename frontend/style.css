@@ -870,6 +870,15 @@ input {
   gap: 12px;
 }
 
+.kategori-title {
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
 .button-product-card {
   min-width: 0;
   min-height: 145px;
