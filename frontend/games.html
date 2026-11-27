@@ -80,7 +80,7 @@
                 <p>Pilih nominal atau paket yang kamu inginkan.</p>
               </div>
             </div>
-            <div id="gambarProduk" class="product-grid"></div>
+            <div id="daftarProduk"></div>
           </section>
 
           <section class="checkout-card">
@@ -91,7 +91,7 @@
                 <p>Pilih metode pembayaran yang tersedia.</p>
               </div>
             </div>
-            <div id="metodePembayaran" class="payment-grid"></div>
+            <div id="metodePembayaran"></div>
           </section>
         </div>
 
@@ -291,7 +291,7 @@
 
       async function ambilData() {
         const gambar = document.getElementById("gambarGame");
-        const produk = document.getElementById("gambarProduk");
+        const daftarProduk = document.getElementById("daftarProduk");
         const metodePembayaran = document.getElementById("metodePembayaran");
         const judul = document.getElementById("judul");
         const publisher = document.getElementById("publisher");
@@ -371,48 +371,103 @@
             cekAkun(gameData[0], userIdVal, zoneIdVal);
           });
 
+          // iki tak ganti seng dinamais (tambahan mas raja g)
+          const daftarProduk = document.getElementById("daftarProduk");
+
+          console.log("Data dari backend:", gameData);
+
+          const grupProduk = new Map();
           gameData.slice(1).forEach((element) => {
-            const img = document.createElement("img");
-            const imgProduct = document.createElement("img");
-            const nama_produk = document.createElement("span");
-            const harga_produk = document.createElement("strong");
-            const card = document.createElement("button");
-            card.type = "button";
-            card.className = "button-product-card";
-
-            card.addEventListener("click", () => {
-              document
-                .querySelectorAll(".button-product-card")
-                .forEach((item) => item.classList.remove("selected"));
-              hargaProdukDipilih = Number(element.harga);
-              belumPilih.textContent = "";
-              gambarProductSummary.src = element.url;
-              gambarProductSummary.style.display = "inline";
-              namaProduk.textContent = element.nama_produk;
-              hargaProduk.textContent =
-                "Harga produk: " + rupiah(hargaProdukDipilih);
-
-              updateRingkasan();
-
-              document
-                .querySelectorAll(".btnPayment")
-                .forEach((btn) => (btn.disabled = false));
-            });
-
-            img.src = element.url || "";
-            img.alt = element.nama_produk;
-            img.loading = "lazy";
-
-            nama_produk.textContent = element.nama_produk;
-            harga_produk.textContent = rupiah(element.harga);
-
-            card.append(img, nama_produk, harga_produk);
-            produk.appendChild(card);
+            const namaKategori = element.kategori || "Lainnya";
+            if (!grupProduk.has(namaKategori)) {
+              grupProduk.set(namaKategori, []);
+            }
+            grupProduk.get(namaKategori).push(element);
           });
 
+          daftarProduk.innerHTML = "";
+          let indeksKategori = 0;
+
+          grupProduk.forEach((items, namaKategori) => {
+            const judulKategori = document.createElement("h4");
+            judulKategori.className = "kategori-title";
+            if (indeksKategori > 0) judulKategori.style.marginTop = "24px";
+            judulKategori.textContent = namaKategori;
+
+            const grid = document.createElement("div");
+            grid.className = "product-grid";
+
+            items.forEach((element) => {
+              const img = document.createElement("img");
+              const nama_produk = document.createElement("span");
+              const harga_produk = document.createElement("strong");
+              const card = document.createElement("button");
+              card.type = "button";
+              card.className = "button-product-card";
+
+              card.addEventListener("click", () => {
+                document
+                  .querySelectorAll(".button-product-card")
+                  .forEach((item) => item.classList.remove("selected"));
+                card.classList.add("selected");
+                hargaProdukDipilih = Number(element.harga);
+                belumPilih.textContent = "";
+                gambarProductSummary.src = element.url;
+                gambarProductSummary.style.display = "inline";
+                namaProduk.textContent = element.nama_produk;
+                hargaProduk.textContent = "Harga produk: " + rupiah(hargaProdukDipilih);
+
+                updateRingkasan();
+
+                document
+                  .querySelectorAll(".btnPayment")
+                  .forEach((btn) => (btn.disabled = false));
+              });
+
+              img.src = element.url || "";
+              img.alt = element.nama_produk;
+              img.loading = "lazy";
+
+              nama_produk.textContent = element.nama_produk;
+              harga_produk.textContent = rupiah(element.harga);
+
+              card.append(img, nama_produk, harga_produk);
+              grid.appendChild(card);
+            });
+
+            daftarProduk.append(judulKategori, grid);
+            indeksKategori++;
+          });
+
+          //iki pisan
+          const namaKategori = {
+            qris: "QRIS",
+            e_wallet: "E-Wallet",
+            retail: "Retail",
+            virtual_account: "Virtual Account",
+            pulsa: "Pulsa",
+          };
+
+          const grupPembayaran = {};
           paymentData
             .filter((item) => Number(item.is_active) === 1)
+            .sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0))
             .forEach((element) => {
+              const tipe = element.type || "lainnya";
+              if (!grupPembayaran[tipe]) grupPembayaran[tipe] = [];
+              grupPembayaran[tipe].push(element);
+            });
+
+          Object.entries(grupPembayaran).forEach(([tipe, daftar], index) => {
+            const judulKategori = document.createElement("h4");
+            judulKategori.className = "kategori-title";
+            if (index > 0) judulKategori.style.marginTop = "24px";
+            judulKategori.textContent = namaKategori[tipe] || tipe.replace(/_/g, " ");
+
+            const grid = document.createElement("div");
+            grid.className = "payment-grid";
+
+            daftar.forEach((element) => {
               const img = document.createElement("img");
               const nama_produk = document.createElement("span");
               const card = document.createElement("button");
@@ -435,17 +490,22 @@
                 order.style.display = "flex";
               });
 
-              if (element.url) {
-                img.src = element.url;
+              const logo = element.url || element.logo_url;
+              if (logo) {
+                img.src = logo;
                 img.alt = element.name || element.namaMethod;
               } else {
                 img.alt = "";
                 img.className = "payment-image-placeholder";
               }
+
               nama_produk.textContent = element.name || element.namaMethod;
               card.append(img, nama_produk);
-              metodePembayaran.appendChild(card);
+              grid.appendChild(card);
             });
+
+            metodePembayaran.append(judulKategori, grid);
+          });
         } catch (error) {
           console.error("Gagal mengambil data: ", error);
         }
