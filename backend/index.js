@@ -10,11 +10,6 @@ app.use(express.json());
 app.use(cors());
 app.use(express.static(path.join(__dirname, '../frontend')));
 
-// tambahan muaz
-app.get('/formatRupiah.js', (req, res) => {
-    res.sendFile(path.join(__dirname, 'formatRupiah.js'));
-});
-
 PORT = 3000;
 
 // fetch ke sini buat ambil daftar game pada db
@@ -42,11 +37,8 @@ app.get('/api/games/:slug', async (req,res)=>{
                                                 name, 
                                                 publisher, 
                                                 thumbnail_url,
-                    
                                                 user_id_label,
                                                 requires_zone_id
-
-
                                             FROM games 
                                             WHERE is_active = 1
                                             AND slug = ?`, [slug]
