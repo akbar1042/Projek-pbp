@@ -151,6 +151,7 @@ app.get('/api/games/:slug', async (req, res) => {
 
         for (const product of kategori) {
             hasil.push({
+                kategori: product.nama_kategori,
                 nama_produk: product.nama_produk,
                 sku_code: product.sku_code,
                 base_amount: product.base_amount,
