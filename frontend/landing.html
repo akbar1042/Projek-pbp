@@ -1,114 +1,300 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IMTF Pedia</title>
+    <meta name="theme-color" content="#071a35">
+    <title>IMTF Pedia | Top Up Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-    <header>
-        <nav>
-            <h1>IMTF Pedia</h1>
-            <h4>Top up tercepat, termurah, banyak promo</h4>
-            <form id="searchForm">
-                <input type="search" placeholder="Cari game di sini" aria-label="Pencarian">
-                <button type="submit">Cari</button>
+    <header class="site-header">
+        <nav class="navbar container">
+            <a class="brand" href="/landing.html" aria-label="IMTF Pedia Beranda">
+                <span class="brand-mark"><i class="bi bi-gem"></i></span>
+                <span>IMTF<span class="brand-accent">PEDIA</span></span>
+            </a>
+
+            <div class="nav-links">
+                <a class="nav-link active" href="/landing.html">Beranda</a>
+                <a class="nav-link" href="#games">Daftar Game</a>
+                <a class="nav-link" href="#promo">Promo</a>
+                <a class="nav-link" href="#bantuan">Bantuan</a>
+            </div>
+
+            <form id="searchForm" class="search-form">
+                <i class="bi bi-search"></i>
+                <input id="searchInput" type="search" placeholder="Cari game..." aria-label="Cari game">
             </form>
-            <button id="login-Btn" type="button">Login</button>
+
+            <!-- Tautan login disiapkan untuk halaman login yang akan dibuat berikutnya. -->
+            <a class="login-btn" href="/login.html"><i class="bi bi-person"></i> Login</a>
         </nav>
     </header>
 
     <main>
-        <pre>INI ADALAH BAGIAN HERO BANNER
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-            sekitar sampai sinian lah (atur gae css bos)
-        </pre>
-        <h2>Games</h2>
-        <div id="gambarGame"></div>
-    
-        <h2>Dukungan pelanggan</h2>
-        <p>Hubungi kami</p>
-        <ul>
-            <li>whatsapp</li>
-            <li>instagram</li>
-            <li>email</li>
-        </ul>
-    
-        <section>
-            <h3>User Terms</h3>
-            <p>
-                IMTF Pedia akan menyediakan halaman situs web terpisah yang mudah diakses untuk memuat Syarat dan Ketentuan Situs Web, 
-                Syarat Pengguna atau Syarat Produk, Kebijakan Privasi, Kebijakan Pengembalian Dana dan Pembatalan, Kebijakan Pengiriman Produk Digital, 
-                informasi Kontak atau Dukungan Pelanggan, serta ketentuan mengenai Pengaduan atau Pelaporan Aktivitas Ilegal. Halaman-halaman ini ditujukan 
-                untuk memenuhi ekspektasi dalam ekosistem e-commerce global, mitra pembayaran, dan asosiasi kartu terkait transparansi serta perlindungan pengguna.
-            </p>
+      
+        <section class="hero-section">
+            <div class="hero-banner">
+
+                <!-- BANNER 1 - FREE FIRE -->
+                <a href="/games/free-fire" class="hero-slide active" aria-label="Top up Free Fire">
+                    <img
+                        src="https://www.takapedia.com/_next/image?url=https%3A%2F%2Fcdn.takapedia.com%2Fbanner%2FBanner%20Takapedia%20(5).webp&amp;w=1920&amp;q=100"
+                        alt="Promo Free Fire"
+                    >
+                </a>
+
+                <!-- BANNER 2 - FREE FIRE -->
+                <a href="/games/free-fire" class="hero-slide" aria-label="Top up Free Fire">
+                    <img
+                        src="https://www.takapedia.com/_next/image?url=https%3A%2F%2Fcdn.takapedia.com%2Fbanner%2FBanner%20Takapedia%20(5).webp&amp;w=1920&amp;q=100"
+                        alt="Promo Free Fire"
+                    >
+                </a>
+
+                <!-- BANNER 3 - MOBILE LEGENDS -->
+                <a href="/games/mobile-legends" class="hero-slide" aria-label="Top up Mobile Legends">
+                    <img
+                        src="https://www.takapedia.com/_next/image?url=https%3A%2F%2Fcdn.takapedia.com%2Fbanner%2Fjokiffbanner.webp&amp;w=1920&amp;q=100"
+                        alt="Promo Mobile Legends"
+                    >
+                </a>
+
+                <!-- BANNER 4 - MOBILE LEGENDS -->
+                <a href="/games/mobile-legends" class="hero-slide" aria-label="Top up Mobile Legends">
+                    <img
+                        src="https://www.takapedia.com/_next/image?url=https%3A%2F%2Fcdn.takapedia.com%2Fbanner%2F21%20dec.png&amp;w=1920&amp;q=100"
+                        alt="Promo Mobile Legends"
+                    >
+                </a>
+
+                <!-- BANNER 5 - MOBILE LEGENDS -->
+                <a href="/games/mobile-legends" class="hero-slide" aria-label="Top up Mobile Legends">
+                    <img
+                        src="https://www.takapedia.com/_next/image?url=https%3A%2F%2Fcdn.takapedia.com%2Fbanner%2Fweekly%20lucky%20pedia.webp&amp;w=1920&amp;q=100"
+                        alt="Promo Mobile Legends"
+                    >
+                </a>
+
+                <!-- TOMBOL NAVIGASI -->
+                <button class="hero-arrow hero-prev" type="button" aria-label="Banner sebelumnya">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+
+                <button class="hero-arrow hero-next" type="button" aria-label="Banner berikutnya">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+
+                <!-- INDIKATOR BANNER -->
+                <div class="hero-pagination">
+                    <button class="active" type="button" aria-label="Banner 1"></button>
+                    <button type="button" aria-label="Banner 2"></button>
+                    <button type="button" aria-label="Banner 3"></button>
+                    <button type="button" aria-label="Banner 4"></button>
+                    <button type="button" aria-label="Banner 5"></button>
+                </div>
+
+            </div>
         </section>
-        <section>
-            <h3>Privacy Policy</h3>
-            <p>
-                Di IMTF Pedia, kami berkomitmen untuk melindungi Informasi Pribadi Anda saat Anda mengakses atau menggunakan situs web, produk, dan 
-                layanan kami. Kami menyadari bahwa ketika Anda memberikan informasi mengenai diri Anda kepada kami, Anda memercayakan kami untuk 
-                menanganinya secara bertanggung jawab dan sesuai dengan hukum perlindungan data serta privasi yang berlaku, termasuk General Data 
-                Protection Regulation (GDPR), jika relevan.
-            </p>
+
+
+        <section class="trust-strip container">
+            <article><span class="trust-icon"><i class="bi bi-lightning-charge"></i></span><div><strong>Praktis</strong><small>Alur pemesanan sederhana</small></div></article>
+            <article><span class="trust-icon"><i class="bi bi-shield-check"></i></span><div><strong>Transparan</strong><small>Detail produk dan biaya terlihat</small></div></article>
+            <article><span class="trust-icon"><i class="bi bi-headset"></i></span><div><strong>Dukungan</strong><small>Bantuan untuk kendala pesanan</small></div></article>
+        </section>
+
+        <section class="section container" id="games">
+            <div class="section-heading">
+                <div><span class="section-kicker">PILIH PERMAINANMU</span><h2>Game populer</h2><p>Temukan game yang ingin kamu top up.</p></div>
+                <span class="section-note"><i class="bi bi-controller"></i> Pilihan game</span>
+            </div>
+            <div id="gambarGame" class="game-grid">
+                <div class="loading-card"><i class="bi bi-arrow-repeat"></i><span>Memuat daftar game...</span></div>
+            </div>
+            <p id="emptyGames" class="empty-state" hidden>Game tidak ditemukan. Coba kata kunci lain.</p>
+        </section>
+
+        <section class="promo-section" id="promo">
+            <div class="container promo-board">
+                <div class="promo-copy">
+                    <span class="section-kicker">INFO IMTF PEDIA</span>
+                    <h2>Update game dan promo terbaru</h2>
+                    <p>Pantau informasi pilihan game, penawaran, dan kabar layanan dari IMTF Pedia.</p>
+                    <a href="#games" class="text-link">Lihat game tersedia <i class="bi bi-arrow-right"></i></a>
+                </div>
+                <div class="promo-cards">
+                    <article class="mini-promo"><span class="mini-promo-icon"><i class="bi bi-gift"></i></span><small>INFO PROMO</small><strong>Promo pilihan</strong><p>Informasi promo akan ditampilkan di sini.</p></article>
+                    <article class="mini-promo"><span class="mini-promo-icon blue"><i class="bi bi-megaphone"></i></span><small>INFO LAYANAN</small><strong>Pengumuman</strong><p>Ikuti kabar terbaru dari layanan kami.</p></article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section container why-section">
+            <div class="section-heading"><div><span class="section-kicker">KENAPA IMTF PEDIA?</span><h2>Top up tanpa berbelit</h2><p>Semua kebutuhan dasar top up disusun dalam alur yang jelas.</p></div></div>
+            <div class="benefit-grid">
+                <article class="benefit-card"><i class="bi bi-phone"></i><h3>Pilih game</h3><p>Pilih game yang tersedia dan masuk ke halaman top up.</p></article>
+                <article class="benefit-card"><i class="bi bi-gem"></i><h3>Tentukan produk</h3><p>Lihat pilihan nominal dan informasi harga produk.</p></article>
+                <article class="benefit-card"><i class="bi bi-credit-card"></i><h3>Pilih pembayaran</h3><p>Periksa metode pembayaran dan ringkasan pesanan.</p></article>
+            </div>
         </section>
     </main>
 
-    <footer>
-
+    <footer class="site-footer" id="bantuan">
+        <div class="container footer-main">
+            <div class="footer-about">
+                <a class="brand" href="/landing.html"><span class="brand-mark"><i class="bi bi-gem"></i></span><span>IMTF<span class="brand-accent">PEDIA</span></span></a>
+                <p>Tempat untuk memenuhi kebutuhan top up game favoritmu dengan alur yang praktis.</p>
+            </div>
+            <div class="footer-column"><h3>Navigasi</h3><a href="/landing.html">Beranda</a><a href="#games">Daftar Game</a><a href="#promo">Info & Promo</a></div>
+            <div class="footer-column"><h3>Bantuan</h3><a href="mailto:help@imtfpedia.com">Email</a><a href="#bantuan">Dukungan pelanggan</a><a href="#bantuan">Syarat & privasi</a></div>
+            <div class="footer-column"><h3>Ikuti kami</h3><div class="social-links"><a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a><a href="#" aria-label="TikTok"><i class="bi bi-tiktok"></i></a><a href="#" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a></div></div>
+        </div>
+        <div class="footer-bottom"><div class="container">© 2026 IMTF Pedia. Semua hak dilindungi.</div></div>
     </footer>
+
     <script>
-        const searchBar = document.getElementById('searchForm');
+// tambahan mimuz : deklarasi awal elemen encarian
 
-        async function ambilData(){
-            const gambars = document.getElementById('gambarGame');
+        const searchForm = document.getElementById('searchForm');
+        const searchInput = document.getElementById('searchInput');
+        const gameContainer = document.getElementById('gambarGame');
+        const emptyGames = document.getElementById('emptyGames');
 
-            try{
-                const response = await fetch('/api/games')
-                if(!response.ok) throw new Error('Terjadi kesalahan di server')
-                
-                const data = await response.json();
-                
-                data[0].payload.forEach(element => {
-                    const img = document.createElement('img');
-                    const nama_game = document.createElement('pre');
-                    const nama_publisher = document.createElement('pre');
-                    const card = document.createElement('a')
+        // REDESIGN MUAZ: Fungsi ambilData disesuaikan untuk rendering kartu game baru.
+// Mengatur gambar, nama game, publisher, loading gambar, dan penanganan error API.
+        async function ambilData() {
+            try {
+                const response = await fetch('/api/games');
+                if (!response.ok) throw new Error('Gagal mengambil daftar game');
+                const result = await response.json();
+                const games = result[0]?.payload || [];
+
+                gameContainer.innerHTML = '';
+                games.forEach(game => {
+                    const card = document.createElement('a');
                     card.className = 'game-card';
-                    card.href = element.slug ? `/games/${element.slug}` : '#';
+                    card.href = `/games/${game.slug}`;
 
-                    img.src = element.thumbnail_url;
-                    img.alt = element.name;
+                    const image = document.createElement('img');
+                    image.src = game.thumbnail_url || '';
+                    image.alt = game.name;
+                    image.loading = 'lazy';
 
-                    nama_game.textContent = element.name;
-                    nama_publisher.textContent = element.publisher
+                    const info = document.createElement('div');
+                    info.className = 'game-card-info';
+                    const title = document.createElement('strong');
+                    title.textContent = game.name;
+                    const publisher = document.createElement('span');
+                    publisher.textContent = game.publisher || 'Game top up';
 
-                    card.appendChild(img);
-                    card.appendChild(nama_game);
-                    card.appendChild(nama_publisher);
-                    gambars.appendChild(card);
+                    info.append(title, publisher);
+                    card.append(image, info);
+                    gameContainer.appendChild(card);
                 });
-            }catch(error){
-                console.error('Gagal mengambil data: ', error)
+                filterGames();
+            } catch (error) {
+                console.error('Gagal mengambil data game:', error);
+                gameContainer.innerHTML = '<div class="loading-card error-card"><i class="bi bi-wifi-off"></i><span>Daftar game belum dapat dimuat.</span></div>';
             }
         }
+// tambahan mumuz untuk mencari game based on nama game maupun developer
+        function filterGames() {
+            const keyword = searchInput.value.toLowerCase().trim();
+            let visible = 0;
+            document.querySelectorAll('.game-card').forEach(card => {
+                const show = card.textContent.toLowerCase().includes(keyword);
+                card.hidden = !show;
+                if (show) visible++;
+            });
+            emptyGames.hidden = visible !== 0;
+        }
+// tambahan mumuz ganteng pencarian dijalankan saat tombol pencarian ditekan maupun saat pengguna mengetik.
+        searchForm.addEventListener('submit', event => {
+            event.preventDefault();
+            filterGames();
+        });
+        searchInput.addEventListener('input', filterGames);
+        ambilData();
 
-        ambilData()
+
+//tambahan muaz untuk baner geser 
+const heroSlides = document.querySelectorAll('.hero-slide');
+const heroDots = document.querySelectorAll('.hero-pagination button');
+const heroPrev = document.querySelector('.hero-prev');
+const heroNext = document.querySelector('.hero-next');
+
+let currentHeroSlide = 0;
+let isHeroMoving = false;
+
+function moveHero(direction) {
+
+    
+    if (isHeroMoving || heroSlides.length < 2) return;
+
+    isHeroMoving = true;
+
+    const oldSlide = heroSlides[currentHeroSlide];
+    const nextIndex = (currentHeroSlide + direction + heroSlides.length)
+        % heroSlides.length;
+
+    const newSlide = heroSlides[nextIndex];
+
+    
+    newSlide.style.transition = 'none';
+    newSlide.style.transform =
+        direction === 1 ? 'translateX(100%)' : 'translateX(-100%)';
+
+    newSlide.classList.add('active');
+
+    
+    newSlide.offsetWidth;
+
+    
+    newSlide.style.transition = '';
+    oldSlide.style.transform =
+        direction === 1 ? 'translateX(-100%)' : 'translateX(100%)';
+
+    newSlide.style.transform = 'translateX(0)';
+
+    oldSlide.classList.remove('active');
+
+    currentHeroSlide = nextIndex;
+
+    heroDots.forEach((dot, index) => {
+        dot.classList.toggle('active', index === currentHeroSlide);
+    });
+
+   
+    setTimeout(() => {
+        isHeroMoving = false;
+    }, 450);
+}
+
+heroNext.addEventListener('click', () => moveHero(1));
+heroPrev.addEventListener('click', () => moveHero(-1));
+
+
+heroDots.forEach((dot, index) => {
+    dot.addEventListener('click', () => {
+        if (isHeroMoving || index === currentHeroSlide) return;
+
+        const direction = index > currentHeroSlide ? 1 : -1;
+        moveHero(direction);
+    });
+});
+
+
+setInterval(() => {
+    if (!isHeroMoving) {
+        moveHero(1);
+    }
+}, 5000);
     </script>
 </body>
 </html>
