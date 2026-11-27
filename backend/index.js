@@ -1,6 +1,8 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
+const midtransClient = require('midtrans-client');
 const db = require('./connection');
 const response = require('./response');
 const app = express();
@@ -10,6 +12,72 @@ app.use(express.json());
 app.use(cors());
 app.use(express.static(path.join(__dirname, '../frontend')));
 PORT = 3000;
+
+// Inisialisasi snap
+const snap = new midtransClient.Snap({
+  isProduction: false,
+  serverKey: process.env.MIDTRANS_SERVER_KEY,
+  clientKey: process.env.MIDTRANS_CLIENT_KEY,
+});
+
+// Endpoint membuat transaksi & mendapatkan Snap Token
+app.post('/api/create-transaction', async (req, res) => {
+  try {
+    const { orderId, grossAmount, gameAccountName } = req.body;
+
+    const parameter = {
+      transaction_details: {
+        order_id: orderId,
+        gross_amount: grossAmount,
+      },
+      customer_details: {
+        akun_game: gameAccountName,
+      },
+    };
+
+    const transaction = await snap.createTransaction(parameter);
+    const data = {
+        token: transaction.token,
+        redirect_url: transaction.redirect_url
+    };
+    // Kirim token atau redirect_url ke frontend
+    response(200, data, "Berhasil dapat token", res)
+  } catch (error) {
+    response(500, '', `Terjadi Kesalahan: ${error.message}`, res)
+  }
+});
+
+// Endpoint Webhook (Payment Notification URL)
+app.post('/api/midtrans-notification', async (req, res) => {
+  try {
+    const status = await snap.transaction.notification(req.body);
+    const orderId = status.order_id;
+    const transactionStatus = status.transaction_status;
+    const fraudStatus = status.fraud_status;
+
+    if (transactionStatus === 'capture' || transactionStatus === 'settlement') {
+      if (fraudStatus === 'accept' || !fraudStatus) {
+        // TODO: Update status order di database menjadi LUNAS (PAID)
+        // const sql = 'INSERT INTO '
+        console.log(`Order ${orderId} berhasil dibayar.`);
+      }
+    } else if (
+      transactionStatus === 'cancel' ||
+      transactionStatus === 'deny' ||
+      transactionStatus === 'expire'
+    ) {
+      // TODO: Update status order di database menjadi GAGAL / EXPIRED
+      console.log(`Order ${orderId} tidak terbayar atau expired.`);
+    } else if (transactionStatus === 'pending') {
+      // TODO: Update status order di database menjadi MENUNGGU PEMBAYARAN
+      console.log(`Order ${orderId} menunggu pembayaran.`);
+    }
+
+    response(200, '', "Data berhasil dikirim", res);
+  } catch (error) {
+    response(500, '', `Terjadi kesalahan: ${error.message}`)
+  }
+});
 
 // fetch ke sini buat ambil daftar game pada db
 app.get('/api/games', async (req, res) => {
@@ -178,5 +246,5 @@ app.get('/api/cek-akun', async (req, res) => {
 });
 
 app.listen(PORT, () => {
-    console.log(`Server berjalan di http://localhost:${PORT}`);
+    console.log(`Server berjalan di hxttp://localhost:${PORT}`);
 })
