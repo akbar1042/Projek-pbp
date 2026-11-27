@@ -151,6 +151,11 @@
     </footer>
 
     <script src="/formatRupiah.js"></script>
+    <script
+      type="text/javascript"
+      src="https://app.sandbox.midtrans.com/snap/snap.js"
+      data-client-key="Mid-client-1GHL3Z315lPT1LNQ"
+    ></script>
     <script>
       let hargaProdukDipilih = 0;
       let metodeDipilih = null;
@@ -160,6 +165,44 @@
       const totalBayar = document.getElementById("totalBayar");
       const akunKetemu = document.getElementById("akunKetemu");
       const nicknameSummary = document.getElementById("nicknameSummary");
+      const orderNow = document.getElementById('btnOrder')
+
+       orderNow.onclick = async function () {
+        try {
+          const response = await fetch('/api/create-transaction', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              orderId: 'ORDER-' + Date.now(),
+              grossAmount: hargaProdukDipilih,
+              gameAccountName: nicknameSummary,
+            }),
+          });
+
+          const data = await response.json()
+
+          if (!response.ok) {
+            console.error('Error dari backend: ', data);
+            alert("Gagal membuat transaksi, silahkan coba lagi")
+            return
+          }
+          
+          window.snap.pay(data[0].payload.token, {
+            onSuccess: function (result) {
+              alert('Pembayaran berhasil!');
+              window.location.href = "/thanks.html"
+            },
+            onPending: function (result) {
+              alert('Menunggu pembayaran.');
+            },
+            onError: function (result) {
+              alert('Pembayaran gagal.');
+            },
+          });
+        } catch (error) {
+          console.error('Gagal memproses transaksi: ', error)
+        }
+      };
 
       function tampilkanStatusAkun(tipe, pesan, nickname = "") {
         akunKetemu.hidden = false;
