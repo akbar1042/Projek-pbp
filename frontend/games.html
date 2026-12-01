@@ -1,249 +1,867 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#071a35">
-    <title>Top Up Game | IMTF Pedia</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css">
-</head>
-<body>
-    <header class="site-header">
-        <nav class="navbar container">
-            <a class="brand" href="/landing.html"><span class="brand-mark"><i class="bi bi-gem"></i></span><span>IMTF<span class="brand-accent">PEDIA</span></span></a>
-            <div class="nav-links">
-                <a class="nav-link" href="/landing.html">Beranda</a>
-                <a class="nav-link active" href="/landing.html#games">Daftar Game</a>
-                <a class="nav-link" href="/landing.html#promo">Promo</a>
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="theme-color" content="#071a35" />
+		<title>Top Up Game | IMTF Pedia</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+			rel="stylesheet"
+		/>
+		<link
+			href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+			rel="stylesheet"
+		/>
+		<link rel="stylesheet" href="/style.css" />
+	</head>
+	<body>
+		<header class="site-header">
+			<nav class="navbar container">
+				<a class="brand" href="/landing.html"
+					><span class="brand-mark"><i class="bi bi-gem"></i></span
+					><span>IMTF<span class="brand-accent">PEDIA</span></span></a
+				>
+				<div class="nav-links">
+					<a class="nav-link" href="/landing.html">Beranda</a>
+					<a class="nav-link active" href="/landing.html#games">Daftar Game</a>
+					<a class="nav-link" href="/landing.html#promo">Promo</a>
+				</div>
+				<a class="login-btn" href="/login.html"
+					><i class="bi bi-person"></i> Login</a
+				>
+			</nav>
+		</header>
+
+		<main class="container game-page">
+			<div class="breadcrumb">
+				<a href="/landing.html">Beranda</a><i class="bi bi-chevron-right"></i
+				><span>Top Up Game</span>
+			</div>
+
+			<section class="game-hero-card">
+				<div class="game-identity">
+					<img id="gambarGame" src="" alt="Logo game" />
+					<div>
+						<span class="section-kicker">HALAMAN TOP UP</span>
+						<h1 id="judul">Memuat game...</h1>
+						<p id="publisher"></p>
+					</div>
+				</div>
+				<div class="game-hero-badge">
+					<i class="bi bi-shield-check"></i
+					><span>Isi data dengan benar sebelum memesan</span>
+				</div>
+			</section>
+
+			<div class="checkout-layout">
+				<div class="checkout-main">
+					<section class="checkout-card">
+						<div class="step-heading">
+							<span class="step-number">1</span>
+							<div>
+								<h2>Data akun game</h2>
+								<p>Masukkan informasi akun yang diperlukan.</p>
+							</div>
+						</div>
+						<form id="gameRequirement_Input" class="account-form">
+							<!-- Form User ID dan Zone ID akan diisi dinamis sesuai kebutuhan game. -->
+						</form>
+						<div id="akunKetemu" class="account-status" hidden></div>
+					</section>
+
+					<section class="checkout-card">
+						<div class="step-heading">
+							<span class="step-number">2</span>
+							<div>
+								<h2>Pilih produk top up</h2>
+								<p>Pilih nominal atau paket yang kamu inginkan.</p>
+							</div>
+						</div>
+						<div id="daftarProduk"></div>
+					</section>
+
+					<section class="checkout-card">
+						<div class="step-heading">
+							<span class="step-number">3</span>
+							<div>
+								<h2>Metode pembayaran</h2>
+								<p>Pilih metode pembayaran yang tersedia.</p>
+							</div>
+						</div>
+						<div id="metodePembayaran"></div>
+					</section>
+				</div>
+
+				<aside class="order-summary">
+					<div class="summary-heading">
+						<i class="bi bi-receipt"></i>
+						<h2>Ringkasan pesanan</h2>
+					</div>
+					<div id="belumPilih" class="summary-empty">
+						<i class="bi bi-bag"></i><strong>Belum ada produk dipilih</strong>
+						<span>Pilih produk untuk melihat ringkasan.</span>
+					</div>
+					<div class="summary-details">
+						<div class="summary-product">
+							<img
+								id="gambarProductSummary"
+								style="height: 150px; width: 150px; display: none"
+							/>
+							<span>Produk</span><strong id="namaProduk">-</strong>
+						</div>
+						<div class="summary-row">
+							<span>Nickname akun</span><strong id="nicknameSummary">-</strong>
+						</div>
+						<div class="summary-row">
+							<span>Metode pembayaran</span><strong id="namaMetode">-</strong>
+						</div>
+						<div class="summary-row">
+							<span>Harga produk</span><strong id="hargaProduk">-</strong>
+						</div>
+						<div class="summary-row">
+							<span>Biaya admin</span><strong id="feeProduk">-</strong>
+						</div>
+						<div class="summary-total">
+							<span>Total pembayaran</span><strong id="totalBayar">-</strong>
+						</div>
+						<button
+							id="btnOrder"
+							class="order-button"
+							type="button"
+							style="display: none"
+						>
+							Pesan Sekarang <i class="bi bi-arrow-right"></i>
+						</button>
+					</div>
+					<p class="summary-note">
+						<i class="bi bi-info-circle"></i> Pastikan pilihan produk dan metode
+						pembayaran sudah sesuai.
+					</p>
+				</aside>
+			</div>
+		</main>
+
+		<div id="paymentModalBackdrop" class="payment-modal-backdrop" hidden>
+			<div
+				class="payment-modal"
+				role="dialog"
+				aria-modal="true"
+				aria-labelledby="paymentModalTitle"
+			>
+				<div class="payment-modal-header">
+					<div>
+						<span class="section-kicker">INSTRUKSI PEMBAYARAN</span>
+						<h2 id="paymentModalTitle">Selesaikan Pembayaran</h2>
+					</div>
+					<button
+						id="btnCloseModal"
+						class="payment-modal-close"
+						type="button"
+						aria-label="Tutup"
+					>
+						<i class="bi bi-x-lg"></i>
+					</button>
+				</div>
+
+				<div class="payment-modal-body">
+					<div class="payment-info-row">
+						<span>No. Invoice</span>
+						<strong id="modalOrderId">-</strong>
+					</div>
+					<div class="payment-info-row">
+						<span>Metode</span>
+						<strong id="modalMethod">-</strong>
+					</div>
+					<div class="payment-info-row">
+						<span>Status</span>
+						<span id="modalStatusBadge" class="payment-status-badge">pending</span>
+					</div>
+					<div class="payment-info-row">
+						<span>Total Bayar</span>
+						<strong id="modalAmount">-</strong>
+					</div>
+					<div class="payment-info-row">
+						<span>Batas Waktu</span>
+						<strong id="modalExpiry">-</strong>
+					</div>
+
+					<div id="modalInstructionArea" class="payment-instruction-area"></div>
+				</div>
+
+				<div class="payment-modal-actions">
+					<button id="btnCheckStatus" class="order-button" type="button">
+						<i class="bi bi-arrow-clockwise"></i> Cek Status Pembayaran
+					</button>
+					<button id="btnCancelModal" class="payment-secondary-btn" type="button">
+						Tutup
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<footer class="site-footer compact-footer">
+			<div class="container footer-bottom">
+				© 2026 IMTF Pedia. Semua hak dilindungi.
+			</div>
+		</footer>
+
+		<script src="/formatRupiah.js"></script>
+		<script>
+			let gameAktif = null;
+			let produkDipilih = null;
+			let hargaProdukDipilih = 0;
+			let totalBayarNumerik = 0;
+			let metodeDipilih = null;
+			let transaksiAktif = null;
+
+			const formAkun = document.getElementById("gameRequirement_Input");
+			const fee = document.getElementById("feeProduk");
+			const totalBayar = document.getElementById("totalBayar");
+			const akunKetemu = document.getElementById("akunKetemu");
+			const nicknameSummary = document.getElementById("nicknameSummary");
+			const orderNow = document.getElementById("btnOrder");
+
+			const paymentModalBackdrop = document.getElementById("paymentModalBackdrop");
+			const modalOrderId = document.getElementById("modalOrderId");
+			const modalMethod = document.getElementById("modalMethod");
+			const modalStatusBadge = document.getElementById("modalStatusBadge");
+			const modalAmount = document.getElementById("modalAmount");
+			const modalExpiry = document.getElementById("modalExpiry");
+			const modalInstructionArea = document.getElementById("modalInstructionArea");
+			const btnCheckStatus = document.getElementById("btnCheckStatus");
+			const btnCloseModal = document.getElementById("btnCloseModal");
+			const btnCancelModal = document.getElementById("btnCancelModal");
+
+			function tutupModalPembayaran() {
+				paymentModalBackdrop.hidden = true;
+			}
+
+			btnCloseModal.addEventListener("click", tutupModalPembayaran);
+			btnCancelModal.addEventListener("click", tutupModalPembayaran);
+			paymentModalBackdrop.addEventListener("click", (e) => {
+				if (e.target === paymentModalBackdrop) tutupModalPembayaran();
+			});
+
+			function buatKotakSalin(label, nilai) {
+				const box = document.createElement("div");
+				box.className = "payment-code-box";
+
+				const labelEl = document.createElement("small");
+				labelEl.textContent = label;
+
+				const row = document.createElement("div");
+				row.className = "payment-code-row";
+
+				const codeEl = document.createElement("strong");
+				codeEl.textContent = nilai;
+
+				const copyBtn = document.createElement("button");
+				copyBtn.type = "button";
+				copyBtn.className = "payment-copy-btn";
+				copyBtn.innerHTML = '<i class="bi bi-clipboard"></i> Salin';
+				copyBtn.addEventListener("click", async () => {
+					try {
+						await navigator.clipboard.writeText(nilai);
+						copyBtn.innerHTML = '<i class="bi bi-check2"></i> Tersalin';
+						setTimeout(() => {
+							copyBtn.innerHTML = '<i class="bi bi-clipboard"></i> Salin';
+						}, 1500);
+					} catch {
+						alert("Gagal menyalin kode, silakan salin secara manual.");
+					}
+				});
+
+				row.append(codeEl, copyBtn);
+				box.append(labelEl, row);
+				return box;
+			}
+
+			function updateBadgeStatus(statusText) {
+				const normalized = String(statusText || "pending").toLowerCase();
+				modalStatusBadge.textContent = normalized;
+				modalStatusBadge.className = "payment-status-badge";
+				if (normalized === "settlement" || normalized === "capture") {
+					modalStatusBadge.classList.add("is-paid");
+				} else if (
+					normalized === "expire" ||
+					normalized === "cancel" ||
+					normalized === "deny"
+				) {
+					modalStatusBadge.classList.add("is-failed");
+				}
+			}
+
+			function tampilkanModalPembayaran(trx) {
+				if (!trx) return;
+				transaksiAktif = trx;
+
+				modalOrderId.textContent = trx.order_id || "-";
+				modalMethod.textContent = metodeDipilih?.nama || trx.payment_type || "-";
+				updateBadgeStatus(trx.transaction_status || "pending");
+				modalAmount.textContent = rupiah(
+					Number(trx.gross_amount ?? totalBayarNumerik),
+				);
+				modalExpiry.textContent = trx.expiry_time || "-";
+
+				modalInstructionArea.innerHTML = "";
+
+				if (Array.isArray(trx.va_numbers) && trx.va_numbers[0]?.va_number) {
+					const bankName = String(trx.va_numbers[0].bank || "Bank").toUpperCase();
+					modalInstructionArea.appendChild(
+						buatKotakSalin(
+							`Nomor Virtual Account (${bankName})`,
+							String(trx.va_numbers[0].va_number),
+						),
+					);
+				} else if (trx.permata_va_number) {
+					modalInstructionArea.appendChild(
+						buatKotakSalin(
+							"Nomor Virtual Account (PERMATA)",
+							String(trx.permata_va_number),
+						),
+					);
+				} else if (trx.bill_key) {
+					if (trx.biller_code) {
+						modalInstructionArea.appendChild(
+							buatKotakSalin("Kode Perusahaan (Biller Code)", String(trx.biller_code)),
+						);
+					}
+					modalInstructionArea.appendChild(
+						buatKotakSalin("Kode Pembayaran (Bill Key)", String(trx.bill_key)),
+					);
+				} else if (trx.payment_code) {
+					const storeName = String(
+						trx.store || metodeDipilih?.nama || "Gerai",
+					).toUpperCase();
+					modalInstructionArea.appendChild(
+						buatKotakSalin(
+							`Kode Pembayaran (${storeName})`,
+							String(trx.payment_code),
+						),
+					);
+				}
+
+				const actions = Array.isArray(trx.actions) ? trx.actions : [];
+				const qrAction = actions.find(
+					(a) =>
+						(a?.name === "generate-qr-code-v2" || a?.name === "generate-qr-code") &&
+						a?.url,
+				);
+				const deeplinkAction = actions.find(
+					(a) => a?.name === "deeplink-redirect" && a?.url,
+				);
+
+				if (qrAction) {
+					const qrWrap = document.createElement("div");
+					qrWrap.className = "payment-qr-wrap";
+					const qrTitle = document.createElement("small");
+					qrTitle.textContent = "Scan QR Code untuk membayar";
+					const qrImg = document.createElement("img");
+					qrImg.src = qrAction.url;
+					qrImg.alt = "QR Code Pembayaran";
+					qrWrap.append(qrTitle, qrImg);
+					modalInstructionArea.appendChild(qrWrap);
+				}
+
+				if (deeplinkAction) {
+					const linkBtn = document.createElement("a");
+					linkBtn.className = "order-button payment-deeplink-btn";
+					linkBtn.href = deeplinkAction.url;
+					linkBtn.target = "_blank";
+					linkBtn.rel = "noopener noreferrer";
+					linkBtn.innerHTML =
+						'<i class="bi bi-box-arrow-up-right"></i> Buka Aplikasi Pembayaran';
+					modalInstructionArea.appendChild(linkBtn);
+				}
+
+				if (modalInstructionArea.children.length === 0) {
+					const fallbackNote = document.createElement("p");
+					fallbackNote.className = "payment-fallback-note";
+					fallbackNote.textContent =
+						"Transaksi telah dibuat. Silakan lanjutkan pembayaran lalu klik Cek Status Pembayaran.";
+					modalInstructionArea.appendChild(fallbackNote);
+				}
+
+				paymentModalBackdrop.hidden = false;
+			}
+
+			async function cekStatusPembayaran() {
+				if (!transaksiAktif?.order_id) return;
+				btnCheckStatus.disabled = true;
+				btnCheckStatus.innerHTML =
+					'<i class="bi bi-hourglass-split"></i> Mengecek...';
+				try {
+					const res = await fetch(
+						`/api/${encodeURIComponent(transaksiAktif.order_id)}`,
+					);
+					const result = await res.json();
+					if (!res.ok) {
+						alert(result?.[0]?.message || "Gagal memeriksa status pembayaran.");
+						return;
+					}
+					const statusData = result?.[0]?.payload;
+					if (!statusData) {
+						alert("Data status transaksi tidak tersedia.");
+						return;
+					}
+					updateBadgeStatus(statusData.transaction_status);
+					if (
+						(statusData.transaction_status === "settlement" ||
+							statusData.transaction_status === "capture") &&
+						statusData.fraud_status !== "deny" &&
+						statusData.fraud_status !== "challenge"
+					) {
+						window.location.href = "/thanks.html";
+					} else if (
+						statusData.transaction_status === "expire" ||
+						statusData.transaction_status === "cancel" ||
+						statusData.transaction_status === "deny"
+					) {
+						alert("Pembayaran gagal atau sudah kedaluwarsa.");
+					} else {
+						alert("Pembayaran masih menunggu konfirmasi.");
+					}
+				} catch (err) {
+					console.error("Gagal cek status:", err);
+					alert("Terjadi kesalahan saat memeriksa status pembayaran.");
+				} finally {
+					btnCheckStatus.disabled = false;
+					btnCheckStatus.innerHTML =
+						'<i class="bi bi-arrow-clockwise"></i> Cek Status Pembayaran';
+				}
+			}
+
+			btnCheckStatus.addEventListener("click", cekStatusPembayaran);
+
+			orderNow.onclick = async function () {
+				const userIdInput = document.getElementById("userId");
+				const zoneIdInput = document.getElementById("zoneId");
+				const userIdVal = userIdInput ? userIdInput.value.trim() : "";
+				const zoneIdVal = zoneIdInput ? zoneIdInput.value.trim() : "";
+				const butuhZone = Number(gameAktif?.requires_zone_id) === 1;
+				const rawNick = nicknameSummary ? nicknameSummary.textContent.trim() : "";
+				const nicknameVal = rawNick && rawNick !== "-" ? rawNick : "";
+
+				if (!userIdVal) {
+					alert(
+						`Harap isi ${gameAktif?.user_id_label || "User ID"} terlebih dahulu.`,
+					);
+					return;
+				}
+				if (butuhZone && !zoneIdVal) {
+					alert("Harap isi Zone ID terlebih dahulu.");
+					return;
+				}
+				if (!produkDipilih?.id_product) {
+					alert("Harap pilih produk terlebih dahulu.");
+					return;
+				}
+				if (!metodeDipilih?.code) {
+					alert("Harap pilih metode pembayaran terlebih dahulu.");
+					return;
+				}
+
+				orderNow.disabled = true;
+				orderNow.innerHTML = '<i class="bi bi-hourglass-split"></i> Memproses...';
+
+				try {
+					const response = await fetch("/api/core-api", {
+						method: "POST",
+						headers: { "Content-Type": "application/json" },
+						body: JSON.stringify({
+							productId: produkDipilih.id_product,
+							paymentMethod: metodeDipilih.code,
+							paymentMethodid: metodeDipilih.id_payment_method,
+							gameUserId: userIdVal,
+							gameZoneId: zoneIdVal || null,
+							gameNickname: nicknameVal || null,
+							gameAccountName: nicknameVal || userIdVal,
+							firstName: nicknameVal || "Guest",
+							grossAmount: totalBayarNumerik,
+							quantity: 1,
+						}),
+					});
+
+					const data = await response.json();
+
+					if (!response.ok) {
+						console.error("Error dari backend: ", data);
+						alert(
+							data?.[0]?.message || "Gagal membuat transaksi, silahkan coba lagi",
+						);
+						return;
+					}
+
+					const trx = data?.[0]?.payload;
+					if (!trx) {
+						alert("Respons transaksi dari server kosong.");
+						return;
+					}
+
+					tampilkanModalPembayaran(trx);
+				} catch (error) {
+					console.error("Gagal memproses transaksi: ", error);
+					alert("Terjadi kesalahan saat memproses transaksi.");
+				} finally {
+					orderNow.disabled = false;
+					orderNow.innerHTML = 'Pesan Sekarang <i class="bi bi-arrow-right"></i>';
+				}
+			};
+
+			function tampilkanStatusAkun(tipe, pesan, nickname = "") {
+				akunKetemu.hidden = false;
+				akunKetemu.className = `account-status ${tipe}`;
+				akunKetemu.innerHTML = "";
+
+				const icon = document.createElement("i");
+				if (tipe === "success") {
+					icon.className = "bi bi-check-circle-fill";
+				} else if (tipe === "error") {
+					icon.className = "bi bi-x-circle-fill";
+				} else {
+					icon.className = "bi bi-hourglass-split";
+				}
+
+				const textWrap = document.createElement("span");
+				textWrap.textContent = pesan;
+
+				if (nickname) {
+					const strong = document.createElement("strong");
+					strong.textContent = nickname;
+					textWrap.append(" ", strong);
+				}
+
+				akunKetemu.append(icon, textWrap);
+			}
+
+			function resetStatusAkun() {
+				akunKetemu.hidden = true;
+				akunKetemu.className = "account-status";
+				akunKetemu.innerHTML = "";
+				nicknameSummary.textContent = "-";
+			}
+
+			function updateRingkasan() {
+				if (!metodeDipilih) {
+					totalBayarNumerik = Math.round(Number(hargaProdukDipilih) || 0);
+					fee.textContent = "Biaya admin: " + rupiah(0);
+					totalBayar.textContent = "Total pembayaran: " + rupiah(totalBayarNumerik);
+					return;
+				}
+
+				const feeFlat = Number(metodeDipilih.fee_flat) || 0;
+				const feePercent = Number(metodeDipilih.fee_percent) || 0;
+				const biayaAdmin = Number(
+					(feeFlat + Number(hargaProdukDipilih) * feePercent).toFixed(2),
+				);
+				totalBayarNumerik = Math.round(Number(hargaProdukDipilih) + biayaAdmin);
+
+				fee.textContent = "Biaya admin: " + rupiah(biayaAdmin);
+				totalBayar.textContent = "Total pembayaran: " + rupiah(totalBayarNumerik);
+			}
+
+			async function cekAkun(game, userId, zoneId = "") {
+				const userIdLabel = game.user_id_label || "User ID";
+				const butuhZone = Number(game.requires_zone_id) === 1;
+
+				if (!userId || (butuhZone && !zoneId)) {
+					tampilkanStatusAkun(
+						"error",
+						`Harap isi ${userIdLabel}${butuhZone ? " dan Zone ID" : ""} terlebih dahulu.`,
+					);
+					nicknameSummary.textContent = "-";
+					return null;
+				}
+
+				if (!game.api_code) {
+					tampilkanStatusAkun(
+						"error",
+						"Pengecekan nickname otomatis belum tersedia untuk game ini.",
+					);
+					nicknameSummary.textContent = "-";
+					return null;
+				}
+
+				const params = new URLSearchParams({
+					code: game.api_code,
+					id: userId,
+				});
+
+				if (butuhZone && zoneId) {
+					params.set("zone", zoneId);
+				}
+
+				const btnCek = document.getElementById("cekAkun");
+				if (btnCek) {
+					btnCek.disabled = true;
+					btnCek.innerHTML = '<i class="bi bi-hourglass-split"></i> Mengecek...';
+				}
+				tampilkanStatusAkun("loading", "Sedang mengecek akun...");
+
+				try {
+					const response = await fetch(`/api/cek-akun?${params.toString()}`);
+					const result = await response.json();
+					const data = result[0]?.payload || result;
+
+					if (data && data.success && data.name) {
+						tampilkanStatusAkun("success", "Akun ditemukan:", data.name);
+						nicknameSummary.textContent = data.name;
+						return data.name;
+					} else {
+						tampilkanStatusAkun(
+							"error",
+							`Akun tidak ditemukan. Pastikan ${userIdLabel}${butuhZone ? " dan Zone ID" : ""} sudah benar.`,
+						);
+						nicknameSummary.textContent = "-";
+						return null;
+					}
+				} catch (error) {
+					console.error("Gagal mengecek akun:", error);
+					tampilkanStatusAkun(
+						"error",
+						"Terjadi kesalahan saat mengecek akun. Silakan coba lagi.",
+					);
+					nicknameSummary.textContent = "-";
+					return null;
+				} finally {
+					if (btnCek) {
+						btnCek.disabled = false;
+						btnCek.innerHTML = '<i class="bi bi-search"></i> Cek Akun';
+					}
+				}
+			}
+
+			async function ambilData() {
+				const gambar = document.getElementById("gambarGame");
+				const daftarProduk = document.getElementById("daftarProduk");
+				const metodePembayaran = document.getElementById("metodePembayaran");
+				const judul = document.getElementById("judul");
+				const publisher = document.getElementById("publisher");
+				const namaProduk = document.getElementById("namaProduk");
+				const gambarProductSummary = document.getElementById(
+					"gambarProductSummary",
+				);
+				const hargaProduk = document.getElementById("hargaProduk");
+				const belumPilih = document.getElementById("belumPilih");
+				const order = document.getElementById("btnOrder");
+				const namaMetode = document.getElementById("namaMetode");
+				const slug = window.location.pathname.split("/").filter(Boolean).pop();
+				try {
+					const product = await fetch(`/api/games/${slug}`);
+					const paymentMethod = await fetch("/api/paymentMethod");
+
+					if (!product.ok) throw new Error("Terjadi kesalahan di server");
+					const dataProduct = await product.json();
+					const dataMethod = await paymentMethod.json();
+					const gameData = dataProduct[0].payload;
+					const paymentData = dataMethod[0].payload;
+					gameAktif = gameData[0];
+
+					gambar.src = gameData[0].thumbnail_url;
+					gambar.alt = gameData[0].name;
+					judul.textContent = gameData[0].name;
+					publisher.textContent = gameData[0].publisher || "";
+
+					const userIdLabel = gameData[0].user_id_label || "User ID";
+					const butuhZone = Number(gameData[0].requires_zone_id) === 1;
+					formAkun.innerHTML = `
+            <div class="form-group">
+              <label for="userId">${userIdLabel}</label>
+              <input
+                type="text"
+                id="userId"
+                name="userId"
+                placeholder="Masukkan ${userIdLabel}"
+                required
+              />
             </div>
-            <a class="login-btn" href="/login.html"><i class="bi bi-person"></i> Login</a>
-        </nav>
-    </header>
-
-    <main class="container game-page">
-        <div class="breadcrumb"><a href="/landing.html">Beranda</a><i class="bi bi-chevron-right"></i><span>Top Up Game</span></div>
-
-        <section class="game-hero-card">
-            <div class="game-identity">
-                <img id="gambarGame" src="" alt="Logo game">
-                <div><span class="section-kicker">HALAMAN TOP UP</span><h1 id="judul">Memuat game...</h1><p id="publisher"></p></div>
+            ${
+													butuhZone
+														? `
+            <div class="form-group">
+              <label for="zoneId">Zone ID</label>
+              <input
+                type="text"
+                id="zoneId"
+                name="zoneId"
+                placeholder="Masukkan Zone ID"
+                required
+              />
             </div>
-            <div class="game-hero-badge"><i class="bi bi-shield-check"></i><span>Isi data dengan benar sebelum memesan</span></div>
-        </section>
+            `
+														: ""
+												}
+            <button
+              type="submit"
+              id="cekAkun"
+              class="button-cekid ${butuhZone ? "full-span" : "align-end"}"
+            >
+              <i class="bi bi-search"></i> Cek Akun
+            </button>
+          `;
 
-        <div class="checkout-layout">
-            <div class="checkout-main">
-                <section class="checkout-card">
-                    <div class="step-heading"><span class="step-number">1</span><div><h2>Data akun game</h2><p>Masukkan informasi akun yang diperlukan.</p></div></div>
-                    <form id="gameRequirement_Input" class="account-form">
-                        <!-- Form User ID dan Zone ID akan diisi dinamis sesuai kebutuhan game. -->
-                    </form>
-                    <p id="hasilPencarian" class="form-feedback"></p>
-                </section>
+					formAkun.querySelectorAll("input").forEach((inputEl) => {
+						inputEl.addEventListener("input", resetStatusAkun);
+					});
 
-                <section class="checkout-card">
-                    <div class="step-heading"><span class="step-number">2</span><div><h2>Pilih produk top up</h2><p>Pilih nominal atau paket yang kamu inginkan.</p></div></div>
-                    <div id="gambarProduk" class="product-grid"></div>
-                </section>
+					formAkun.addEventListener("submit", (e) => {
+						e.preventDefault();
 
-                <section class="checkout-card">
-                    <div class="step-heading"><span class="step-number">3</span><div><h2>Metode pembayaran</h2><p>Pilih metode pembayaran yang tersedia.</p></div></div>
-                    <div id="metodePembayaran" class="payment-grid"></div>
-                </section>
-            </div>
+						const userIdVal = document.getElementById("userId").value.trim();
+						const zoneIdEl = document.getElementById("zoneId");
+						const zoneIdVal = zoneIdEl ? zoneIdEl.value.trim() : "";
 
-            <aside class="order-summary">
-                <div class="summary-heading"><i class="bi bi-receipt"></i><h2>Ringkasan pesanan</h2></div>
-                <div id="belumPilih" class="summary-empty"><i class="bi bi-bag"></i><strong>Belum ada produk dipilih</strong><span>Pilih produk untuk melihat ringkasan.</span></div>
-                <div class="summary-details">
-                    <div class="summary-product"><span>Produk</span><strong id="namaProduk">-</strong></div>
-                    <div class="summary-row"><span>Metode pembayaran</span><strong id="namaMetode">-</strong></div>
-                    <div class="summary-row"><span>Harga produk</span><strong id="hargaProduk">-</strong></div>
-                    <div class="summary-row"><span>Biaya admin</span><strong id="feeProduk">-</strong></div>
-                    <div class="summary-total"><span>Total pembayaran</span><strong id="totalBayar">-</strong></div>
-                    <button id="btnOrder" class="order-button" type="button" style="display:none;">Pesan Sekarang <i class="bi bi-arrow-right"></i></button>
-                </div>
-                <p class="summary-note"><i class="bi bi-info-circle"></i> Pastikan pilihan produk dan metode pembayaran sudah sesuai.</p>
-            </aside>
-        </div>
-    </main>
+						cekAkun(gameData[0], userIdVal, zoneIdVal);
+					});
 
-    <footer class="site-footer compact-footer">
-        <div class="container footer-bottom">© 2026 IMTF Pedia. Semua hak dilindungi.</div>
-    </footer>
+					// iki tak ganti seng dinamais (tambahan mas raja g)
+					const daftarProduk = document.getElementById("daftarProduk");
 
-    <script src="/formatRupiah.js"></script>
-    <script>
-    let hargaProdukDipilih = 0;
-    let metodeDipilih = null;
+					console.log("Data dari backend:", gameData);
 
-    const fee = document.getElementById('feeProduk');
-    const totalBayar = document.getElementById('totalBayar');
+					const grupProduk = new Map();
+					gameData.slice(1).forEach((element) => {
+						const namaKategori = element.kategori || "Lainnya";
+						if (!grupProduk.has(namaKategori)) {
+							grupProduk.set(namaKategori, []);
+						}
+						grupProduk.get(namaKategori).push(element);
+					});
 
-    function updateRingkasan() {
-        if (!metodeDipilih) {
-            fee.textContent = "Biaya admin: " + rupiah(0);
-            totalBayar.textContent = "Total pembayaran: " + rupiah(hargaProdukDipilih);
-            return;
-        }
+					daftarProduk.innerHTML = "";
+					let indeksKategori = 0;
 
-        let biayaAdmin = 0;
-        if (metodeDipilih.fee_percent) {
-            biayaAdmin = Number(hargaProdukDipilih) * Number(metodeDipilih.fee_percent);
-        } else {
-            biayaAdmin = Number(metodeDipilih.fee_flat) || 0;
-        }
+					grupProduk.forEach((items, namaKategori) => {
+						const judulKategori = document.createElement("h4");
+						judulKategori.className = "kategori-title";
+						if (indeksKategori > 0) judulKategori.style.marginTop = "24px";
+						judulKategori.textContent = namaKategori;
 
-        const total = Number(hargaProdukDipilih) + biayaAdmin;
-        fee.textContent = "Biaya admin: " + rupiah(biayaAdmin);
-        totalBayar.textContent = "Total pembayaran: " + rupiah(total);
-    }
+						const grid = document.createElement("div");
+						grid.className = "product-grid";
 
-    async function kirimData(sku) {
-        await fetch('/api/games/product', {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(sku)
-        });
-    }
+						items.forEach((element) => {
+							const img = document.createElement("img");
+							const nama_produk = document.createElement("span");
+							const harga_produk = document.createElement("strong");
+							const card = document.createElement("button");
+							card.type = "button";
+							card.className = "button-product-card";
 
-    async function ambilData() {
-        const gambar = document.getElementById('gambarGame');
-        const produk = document.getElementById('gambarProduk');
-        //   redesain tipis : container metode pembayaran dipisahkan dari container daftar produk.
-        const metodePembayaran = document.getElementById('metodePembayaran');
-        
-        const judul = document.getElementById('judul');
-        const publisher = document.getElementById('publisher');
-        const namaProduk = document.getElementById("namaProduk");
-        const hargaProduk = document.getElementById("hargaProduk");
-        const belumPilih = document.getElementById("belumPilih");
-        const order = document.getElementById('btnOrder');
-        const namaMetode = document.getElementById('namaMetode');
-        const slug = window.location.pathname.split("/").filter(Boolean).pop();
+							card.addEventListener("click", () => {
+								document
+									.querySelectorAll(".button-product-card")
+									.forEach((item) => item.classList.remove("selected"));
+								card.classList.add("selected");
+								produkDipilih = element;
+								hargaProdukDipilih = Number(element.harga);
+								belumPilih.textContent = "";
+								gambarProductSummary.src = element.url;
+								gambarProductSummary.style.display = "inline";
+								namaProduk.textContent = element.nama_produk;
+								hargaProduk.textContent = "Harga produk: " + rupiah(hargaProdukDipilih);
 
-        try {
-            const product = await fetch(`/api/games/${slug}`);
-            const paymentMethod = await fetch('/api/paymentMethod');
-            if (!product.ok) throw new Error('Terjadi kesalahan mengambil produk');
+								updateRingkasan();
 
-            const dataProduct = await product.json();
-            const dataMethod = await paymentMethod.json();
-            // reden muaz: data game dan metode pembayaran dipisahkan agar lebih mudah diolah.
-            const gameData = dataProduct[0].payload;
-            const paymentData = dataMethod[0].payload;
+								document
+									.querySelectorAll(".btnPayment")
+									.forEach((btn) => (btn.disabled = false));
+							});
 
-            gambar.src = gameData[0].thumbnail_url;
-            gambar.alt = gameData[0].name;
-            judul.textContent = gameData[0].name;
-            publisher.textContent = gameData[0].publisher || '';
+							img.src = element.url || "";
+							img.alt = element.nama_produk;
+							img.loading = "lazy";
 
-            // tambahan muaz UNTUK memilih misal emel perlu zone id sedangkan epep tidak
-            const formAkun = document.getElementById('gameRequirement_Input');
+							nama_produk.textContent = element.nama_produk;
+							harga_produk.textContent = rupiah(element.harga);
 
-            formAkun.innerHTML = '';
+							card.append(img, nama_produk, harga_produk);
+							grid.appendChild(card);
+						});
 
-         const userIdLabel = gameData[0].user_id_label || 'User ID';
+						daftarProduk.append(judulKategori, grid);
+						indeksKategori++;
+					});
 
-            formAkun.innerHTML = `
-                <div class="form-group">
-                    <label for="userId">${userIdLabel}</label>
-                    <input
-                        type="text"
-                        id="userId"
-                        name="userId"
-                        placeholder="Masukkan ${userIdLabel}"
-                        required
-                    >
-                </div>
-            `;
+					//iki pisan
+					const namaKategori = {
+						qris: "QRIS",
+						e_wallet: "E-Wallet",
+						retail: "Retail",
+						virtual_account: "Virtual Account",
+						pulsa: "Pulsa",
+					};
 
-            if (Number(gameData[0].requires_zone_id) === 1) {
-                formAkun.innerHTML += `
-                    <div class="form-group">
-                        <label for="zoneId">Zone ID</label>
-                        <input
-                            type="text"
-                            id="zoneId"
-                            name="zoneId"
-                            placeholder="Masukkan Zone ID"
-                            required
-                        >
-                    </div>
-                `;
-            }
-            // tak ganti tipis: Rendering produk diubah menjadi kartu interaktif dengan indikator produk terpilih.
-                        gameData.slice(1).forEach(element => {
-                const img = document.createElement('img');
-                const nama_produk = document.createElement('span');
-                const harga_produk = document.createElement('strong');
-                const card = document.createElement('button');
-                card.type = 'button';
-                card.className = 'button-product-card';
+					const grupPembayaran = {};
+					paymentData
+						.filter((item) => Number(item.is_active) === 1)
+						.sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0))
+						.forEach((element) => {
+							const tipe = element.type || "lainnya";
+							if (!grupPembayaran[tipe]) grupPembayaran[tipe] = [];
+							grupPembayaran[tipe].push(element);
+						});
 
-                card.addEventListener("click", () => {
-                    document.querySelectorAll('.button-product-card').forEach(item => item.classList.remove('selected'));
-                    card.classList.add('selected');
-                    hargaProdukDipilih = Number(element.harga);
-                    belumPilih.hidden = true;
-                    namaProduk.textContent = element.nama_produk;
-                    hargaProduk.textContent = rupiah(hargaProdukDipilih);
-                    updateRingkasan();
-                    document.querySelectorAll('.btnPayment').forEach(btn => btn.disabled = false);
-                });
+					Object.entries(grupPembayaran).forEach(([tipe, daftar], index) => {
+						const judulKategori = document.createElement("h4");
+						judulKategori.className = "kategori-title";
+						if (index > 0) judulKategori.style.marginTop = "24px";
+						judulKategori.textContent = namaKategori[tipe] || tipe.replace(/_/g, " ");
 
-                img.src = element.url || '';
-                img.alt = element.nama_produk;
-                img.loading = 'lazy';
-                nama_produk.textContent = element.nama_produk;
-                harga_produk.textContent = rupiah(element.harga);
-                card.append(img, nama_produk, harga_produk);
-                produk.appendChild(card);
-            });
-// desin muaz tipis: metode pembayaran hanya menampilkan metode aktif dan menggunakan tampilan payment-option.
-            paymentData.filter(item => Number(item.is_active) === 1).forEach(element => {
-                const img = document.createElement('img');
-                const nama_produk = document.createElement('span');
-                const card = document.createElement('button');
-                card.type = 'button';
-                card.className = 'btnPayment payment-option';
-                card.disabled = true;
+						const grid = document.createElement("div");
+						grid.className = "payment-grid";
 
-                card.addEventListener("click", () => {
-                    document.querySelectorAll('.btnPayment').forEach(item => item.classList.remove('selected'));
-                    card.classList.add('selected');
-                    metodeDipilih = {
-                        nama: element.name || element.namaMethod,
-                        fee_flat: element.fee_flat,
-                        fee_percent: element.fee_percent
-                    };
-                    namaMetode.textContent = metodeDipilih.nama;
-                    updateRingkasan();
-                    order.style.display = "flex";
-                });
+						daftar.forEach((element) => {
+							const img = document.createElement("img");
+							const nama_produk = document.createElement("span");
+							const card = document.createElement("button");
+							card.type = "button";
+							card.className = "btnPayment payment-option";
+							card.disabled = true;
 
-                if (element.url) {
-                    img.src = element.url;
-                    img.alt = element.name || element.namaMethod;
-                } else {
-                    img.alt = '';
-                    img.className = 'payment-image-placeholder';
-                }
-                nama_produk.textContent = element.name || element.namaMethod;
-                card.append(img, nama_produk);
-                metodePembayaran.appendChild(card);
-            });
-        } catch(error) {
-            console.error('Gagal mengambil data: ', error);
-            produk.innerHTML = '<p class="empty-state">Produk belum dapat dimuat. Silakan refresh halaman.</p>';
-        }
-    }
+							card.addEventListener("click", () => {
+								document
+									.querySelectorAll(".btnPayment")
+									.forEach((item) => item.classList.remove("selected"));
+								card.classList.add("selected");
+								metodeDipilih = {
+									id_payment_method: element.id_payment_method,
+									code: element.code,
+									type: element.type,
+									nama: element.name || element.namaMethod,
+									fee_flat: Number(element.fee_flat) || 0,
+									fee_percent: Number(element.fee_percent) || 0,
+								};
+								namaMetode.textContent = metodeDipilih.nama;
+								updateRingkasan();
+								order.style.display = "flex";
+							});
 
-    ambilData();
-    </script>
-</body>
+							const logo = element.url || element.logo_url;
+							if (logo) {
+								img.src = logo;
+								img.alt = element.name || element.namaMethod;
+							} else {
+								img.alt = "";
+								img.className = "payment-image-placeholder";
+							}
+
+							nama_produk.textContent = element.name || element.namaMethod;
+							card.append(img, nama_produk);
+							grid.appendChild(card);
+						});
+
+						metodePembayaran.append(judulKategori, grid);
+					});
+				} catch (error) {
+					console.error("Gagal mengambil data: ", error);
+				}
+			}
+
+			ambilData();
+		</script>
+	</body>
 </html>
