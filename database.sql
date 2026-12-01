@@ -142,19 +142,6 @@ INSERT INTO `promos` (`id_promo`, `id_game`, `code`, `description`, `discount_ty
 (1, NULL, 'HEMAT10', 'Diskon 10% semua game, maks. Rp10.000', 'percent', 10.00, 10000.00, 50000.00, 1000, 0, '2026-11-01 00:00:00', '2026-12-31 23:59:59', 1),
 (2, 1, 'MLBB5K', 'Potongan Rp5.000 khusus Mobile Legends', 'fixed', 5000.00, NULL, 80000.00, 500, 0, '2026-11-01 00:00:00', '2026-12-31 23:59:59', 1);
 
-CREATE TABLE `topup_deliveries` (
-  `id_delivery` bigint(20) NOT NULL,
-  `id_transaction` bigint(20) NOT NULL,
-  `attempt_no` int(11) NOT NULL DEFAULT 1,
-  `provider` varchar(30) NOT NULL,
-  `provider_reference` varchar(100) DEFAULT NULL,
-  `serial_number` varchar(100) DEFAULT NULL,
-  `status` enum('pending','success','failed') NOT NULL DEFAULT 'pending',
-  `message` varchar(255) DEFAULT NULL,
-  `requested_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `responded_at` datetime DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
 CREATE TABLE `transactions` (
   `id_transaction` bigint(20) NOT NULL,
   `invoice_number` varchar(30) NOT NULL,
@@ -216,10 +203,6 @@ ALTER TABLE `promos`
   ADD UNIQUE KEY `uk_promos_code` (`code`),
   ADD KEY `fk_promo_game` (`id_game`);
 
-ALTER TABLE `topup_deliveries`
-  ADD PRIMARY KEY (`id_delivery`),
-  ADD UNIQUE KEY `uk_delivery_attempt` (`id_transaction`,`attempt_no`);
-
 ALTER TABLE `transactions`
   ADD PRIMARY KEY (`id_transaction`),
   ADD UNIQUE KEY `uk_transactions_invoice` (`invoice_number`),
@@ -254,9 +237,6 @@ ALTER TABLE `product_categories`
 ALTER TABLE `promos`
   MODIFY `id_promo` int(11) NOT NULL AUTO_INCREMENT;
 
-ALTER TABLE `topup_deliveries`
-  MODIFY `id_delivery` bigint(20) NOT NULL AUTO_INCREMENT;
-
 ALTER TABLE `transactions`
   MODIFY `id_transaction` bigint(20) NOT NULL AUTO_INCREMENT;
 
@@ -274,9 +254,6 @@ ALTER TABLE `product_categories`
 
 ALTER TABLE `promos`
   ADD CONSTRAINT `fk_promo_game` FOREIGN KEY (`id_game`) REFERENCES `games` (`id_game`) ON DELETE SET NULL ON UPDATE CASCADE;
-
-ALTER TABLE `topup_deliveries`
-  ADD CONSTRAINT `fk_delivery_trx` FOREIGN KEY (`id_transaction`) REFERENCES `transactions` (`id_transaction`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 ALTER TABLE `transactions`
   ADD CONSTRAINT `fk_trx_payment_method` FOREIGN KEY (`id_payment_method`) REFERENCES `payment_methods` (`id_payment_method`) ON UPDATE CASCADE,
