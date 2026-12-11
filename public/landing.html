@@ -42,7 +42,7 @@
             <div class="hero-banner">
 
                 <!-- BANNER 1 - FREE FIRE -->
-                <a href="/games/free-fire" class="hero-slide active" aria-label="Top up Free Fire">
+                <a href="/games.html?id=2" class="hero-slide active" aria-label="Top up Free Fire">
                     <img
                         src="https://www.takapedia.com/_next/image?url=https%3A%2F%2Fcdn.takapedia.com%2Fbanner%2FBanner%20Takapedia%20(5).webp&amp;w=1920&amp;q=100"
                         alt="Promo Free Fire"
@@ -50,7 +50,7 @@
                 </a>
 
                 <!-- BANNER 2 - FREE FIRE -->
-                <a href="/games/free-fire" class="hero-slide" aria-label="Top up Free Fire">
+                <a href="/games.html?id=2" class="hero-slide" aria-label="Top up Free Fire">
                     <img
                         src="https://www.takapedia.com/_next/image?url=https%3A%2F%2Fcdn.takapedia.com%2Fbanner%2FBanner%20Takapedia%20(5).webp&amp;w=1920&amp;q=100"
                         alt="Promo Free Fire"
@@ -58,7 +58,7 @@
                 </a>
 
                 <!-- BANNER 3 - MOBILE LEGENDS -->
-                <a href="/games/mobile-legends" class="hero-slide" aria-label="Top up Mobile Legends">
+                <a href="/games.html?id=1" class="hero-slide" aria-label="Top up Mobile Legends">
                     <img
                         src="https://www.takapedia.com/_next/image?url=https%3A%2F%2Fcdn.takapedia.com%2Fbanner%2Fjokiffbanner.webp&amp;w=1920&amp;q=100"
                         alt="Promo Mobile Legends"
@@ -66,7 +66,7 @@
                 </a>
 
                 <!-- BANNER 4 - MOBILE LEGENDS -->
-                <a href="/games/mobile-legends" class="hero-slide" aria-label="Top up Mobile Legends">
+                <a href="/games.html?id=1" class="hero-slide" aria-label="Top up Mobile Legends">
                     <img
                         src="https://www.takapedia.com/_next/image?url=https%3A%2F%2Fcdn.takapedia.com%2Fbanner%2F21%20dec.png&amp;w=1920&amp;q=100"
                         alt="Promo Mobile Legends"
@@ -74,7 +74,7 @@
                 </a>
 
                 <!-- BANNER 5 - MOBILE LEGENDS -->
-                <a href="/games/mobile-legends" class="hero-slide" aria-label="Top up Mobile Legends">
+                <a href="/games.html?id=1" class="hero-slide" aria-label="Top up Mobile Legends">
                     <img
                         src="https://www.takapedia.com/_next/image?url=https%3A%2F%2Fcdn.takapedia.com%2Fbanner%2Fweekly%20lucky%20pedia.webp&amp;w=1920&amp;q=100"
                         alt="Promo Mobile Legends"
@@ -179,7 +179,7 @@
                 games.forEach(game => {
                     const card = document.createElement('a');
                     card.className = 'game-card';
-                    card.href = `/games/${game.slug}`;
+                    card.href = `/games.html?id=${game.id_game}`;
 
                     const image = document.createElement('img');
                     image.src = game.thumbnail_url || '';
