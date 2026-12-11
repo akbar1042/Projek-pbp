@@ -144,7 +144,7 @@ INSERT INTO `promos` (`id_promo`, `id_game`, `code`, `description`, `discount_ty
 
 CREATE TABLE `transactions` (
   `id_transaction` bigint(20) NOT NULL,
-  `invoice_number` varchar(30) NOT NULL,
+  `nomor_invoice` varchar(30) NOT NULL,
   `id_user` int(11) DEFAULT NULL,
   `id_product` int(11) NOT NULL,
   `id_payment_method` int(11) NOT NULL,
@@ -170,11 +170,18 @@ CREATE TABLE `users` (
   `email` varchar(80) NOT NULL,
   `username` varchar(20) NOT NULL,
   `password_hash` varchar(255) NOT NULL,
-  `phone` varchar(20) DEFAULT NULL,
+  `no_hp` varchar(20) DEFAULT NULL,
   `role` enum('customer','admin') NOT NULL DEFAULT 'customer',
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `tgl_buat` datetime NOT NULL DEFAULT current_timestamp(),
+  `tgl_update` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE refresh_tokens (
+    id_token INT AUTO_INCREMENT PRIMARY KEY,
+    id_user INT NOT NULL,
+    token VARCHAR(512) NOT NULL,
+    expires_at DATETIME NOT NULL
+);
 
 ALTER TABLE `games`
   ADD PRIMARY KEY (`id_game`),
@@ -205,7 +212,7 @@ ALTER TABLE `promos`
 
 ALTER TABLE `transactions`
   ADD PRIMARY KEY (`id_transaction`),
-  ADD UNIQUE KEY `uk_transactions_invoice` (`invoice_number`),
+  ADD UNIQUE KEY `uk_transactions_invoice` (`nomor_invoice`),
   ADD KEY `idx_transactions_user` (`id_user`),
   ADD KEY `idx_transactions_status` (`status`),
   ADD KEY `idx_transactions_game_user` (`game_user_id`,`game_zone_id`),
@@ -218,6 +225,10 @@ ALTER TABLE `users`
   ADD PRIMARY KEY (`id_user`),
   ADD UNIQUE KEY `uk_users_email` (`email`),
   ADD UNIQUE KEY `uk_users_username` (`username`);
+
+ALTER TABLE `refresh_tokens`
+  ADD KEY `idx_refresh_tokens_user` (`id_user`),
+  ADD KEY `idx_refresh_tokens_token` (`token`(191));
 
 ALTER TABLE `games`
   MODIFY `id_game` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
@@ -260,4 +271,7 @@ ALTER TABLE `transactions`
   ADD CONSTRAINT `fk_trx_product` FOREIGN KEY (`id_product`) REFERENCES `products` (`id_product`) ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_trx_promo` FOREIGN KEY (`id_promo`) REFERENCES `promos` (`id_promo`) ON DELETE SET NULL ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_trx_user` FOREIGN KEY (`id_user`) REFERENCES `users` (`id_user`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE `refresh_tokens`
+  ADD CONSTRAINT `fk_refresh_tokens_user` FOREIGN KEY (`id_user`) REFERENCES `users` (`id_user`) ON DELETE CASCADE ON UPDATE CASCADE;
 COMMIT;

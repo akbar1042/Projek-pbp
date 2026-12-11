@@ -1,9 +1,8 @@
-const path = require('path');
-require('dotenv').config({ path: path.join(__dirname, '../.env') });
 const router = require('express').Router();
-const response = require('../response');
+const response = require('../utils');
 const db = require('../connection');
 const midtransClient = require('midtrans-client');
+const { optionalAuth } = require('../middleware');
 
 const coreApi = new midtransClient.CoreApi({
     isProduction: false,
@@ -91,7 +90,7 @@ function mapMidtransStatus(transactionStatus, fraudStatus) {
 }
 
 // Endpoint membuat transaksi
-router.post('/', async (req, res) => {
+router.post('/', optionalAuth, async (req, res) => {
     try {
         const {
             productId,
@@ -103,7 +102,6 @@ router.post('/', async (req, res) => {
             paymentMethod,
             paymentMethodid,
             paymentMethodId,
-            idUser,
             gameUserId,
             gameZoneId,
             gameNickname,
@@ -171,19 +169,16 @@ router.post('/', async (req, res) => {
         };
 
         let userID = null;
-        if (idUser !== null && idUser !== undefined && idUser !== '') {
-            const parsedUserId = Number(idUser);
-            if (!Number.isInteger(parsedUserId) || parsedUserId <= 0) {
-                return response(400, null, 'User tidak valid', res);
-            }
+        let userAccount = null;
+        if (req.user?.id_user) {
             const [userRows] = await db.execute(
-                'SELECT id_user FROM users WHERE id_user = ? LIMIT 1',
-                [parsedUserId]
+                'SELECT id_user, email, no_hp AS phone, username FROM users WHERE id_user = ? LIMIT 1',
+                [req.user.id_user]
             );
-            if (userRows.length === 0) {
-                return response(400, null, 'User tidak valid', res);
+            if (userRows.length > 0) {
+                userID = userRows[0].id_user;
+                userAccount = userRows[0];
             }
-            userID = userRows[0].id_user;
         }
 
         const parsedProductId = Number(productId);
@@ -249,8 +244,10 @@ router.post('/', async (req, res) => {
         }
 
         const cleanGameNickname = String(gameNickname ?? gameAccountName ?? '').trim().slice(0, 50) || null;
-        const cleanEmail = email ? String(email).trim().slice(0, 80) : null;
-        const cleanPhone = phone ? String(phone).trim().slice(0, 20) : null;
+        const resolvedEmail = email || userAccount?.email || null;
+        const resolvedPhone = phone || userAccount?.phone || null;
+        const cleanEmail = resolvedEmail ? String(resolvedEmail).trim().slice(0, 80) : null;
+        const cleanPhone = resolvedPhone ? String(resolvedPhone).trim().slice(0, 20) : null;
 
         const parsedQty = quantity === undefined || quantity === null || quantity === '' ? 1 : Number(quantity);
         if (!Number.isInteger(parsedQty) || parsedQty < 1) {

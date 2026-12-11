@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#071a35" />
+    <title>Dashboard Akun | IMTF Pedia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+    <header class="site-header">
+        <nav class="navbar container">
+            <a class="brand" href="/landing.html" aria-label="IMTF Pedia Beranda">
+                <span class="brand-mark"><i class="bi bi-gem"></i></span>
+                <span>IMTF<span class="brand-accent">PEDIA</span></span>
+            </a>
+
+            <div class="nav-links">
+                <a class="nav-link active" href="/landing.html">Beranda</a>
+                <a class="nav-link" href="/landing.html#games">Daftar Game</a>
+                <a class="nav-link" href="/landing.html#promo">Promo</a>
+                <a class="nav-link" href="/landing.htmlk#bantuan">Bantuan</a>
+            </div>
+
+            <form id="searchForm" class="search-form">
+                <i class="bi bi-search"></i>
+                <input id="searchInput" type="search" placeholder="Cari game..." aria-label="Cari game">
+            </form>
+
+            <!-- Tautan login disiapkan untuk halaman login yang akan dibuat berikutnya. -->
+            <a class="login-btn" href="/login.html"><i class="bi bi-person"></i> Login</a>
+        </nav>
+
+    <main class="container dashboard-page">
+        <section class="profile-banner">
+            <div class="profile-identity">
+                <div class="profile-avatar"><i class="bi bi-person-badge"></i></div>
+                <div class="profile-meta">
+                    <span class="section-kicker">AKUN SAYA</span>
+                    <h1>
+                        <span id="profileUsername">Memuat...</span>
+                        <span id="profileRoleBadge" class="role-badge is-customer">customer</span>
+                    </h1>
+                    <p id="profileEmail">-</p>
+                    <p id="profilePhone">No. HP: -</p>
+                </div>
+            </div>
+
+            <div class="profile-actions">
+                <a class="action-btn" href="/landing.html#games">
+                    <i class="bi bi-controller"></i> Top Up Game
+                </a>
+                <button id="logoutBtn" type="button" class="action-btn action-btn-danger">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </button>
+            </div>
+        </section>
+
+        <div class="tab-bar" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="transactionsTab">
+                <i class="bi bi-receipt-cutoff"></i> Riwayat Transaksi
+            </button>
+            <button type="button" class="tab-btn" data-tab="profileTab">
+                <i class="bi bi-person-gear"></i> Edit Profil
+            </button>
+            <button type="button" class="tab-btn" data-tab="passwordTab">
+                <i class="bi bi-key"></i> Ganti Password
+            </button>
+        </div>
+
+        <section id="transactionsTab" class="tab-panel panel-card">
+            <div class="panel-card-header">
+                <div>
+                    <h2>Riwayat Transaksi</h2>
+                    <p>Daftar pesanan top up yang dilakukan saat login dengan akun ini.</p>
+                </div>
+                <button id="refreshTrxBtn" type="button" class="action-btn">
+                    <i class="bi bi-arrow-clockwise"></i> Muat Ulang
+                </button>
+            </div>
+
+            <div id="trxAlert" class="auth-alert" hidden></div>
+
+            <div class="data-table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>No. Invoice</th>
+                            <th>Game &amp; Produk</th>
+                            <th>ID Akun Game</th>
+                            <th>Metode</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Tanggal</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trxTableBody">
+                        <tr>
+                            <td colspan="8" class="empty-table-state">Memuat riwayat transaksi...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="profileTab" class="tab-panel panel-card" hidden>
+            <div class="panel-card-header">
+                <div>
+                    <h2>Edit Profil</h2>
+                    <p>Perbarui username dan nomor telepon akunmu.</p>
+                </div>
+            </div>
+
+            <div id="profileAlert" class="auth-alert" hidden></div>
+
+            <form id="profileForm" class="auth-form" style="max-width: 480px; margin-top: 12px;">
+                <div class="auth-field">
+                    <label for="editUsername">Username</label>
+                    <input type="text" id="editUsername" maxlength="20" required />
+                    <span class="auth-hint">5–20 karakter, tanpa spasi.</span>
+                </div>
+
+                <div class="auth-field">
+                    <label for="editPhone">Nomor HP (opsional)</label>
+                    <input type="text" id="editPhone" maxlength="20" placeholder="08xxxxxxxxxx" />
+                </div>
+
+                <div class="auth-field">
+                    <label for="profileConfirmPassword">Konfirmasi Password Saat Ini</label>
+                    <input type="password" id="profileConfirmPassword" placeholder="Masukkan password untuk menyimpan" required />
+                </div>
+
+                <button type="submit" id="saveProfileBtn" class="auth-submit-btn">
+                    <i class="bi bi-check2-circle"></i> Simpan Perubahan
+                </button>
+            </form>
+        </section>
+
+        <section id="passwordTab" class="tab-panel panel-card" hidden>
+            <div class="panel-card-header">
+                <div>
+                    <h2>Ganti Password</h2>
+                    <p>Mengganti password akan mengeluarkan sesi di perangkat lain demi keamanan.</p>
+                </div>
+            </div>
+
+            <div id="passwordAlert" class="auth-alert" hidden></div>
+
+            <form id="passwordForm" class="auth-form" style="max-width: 480px; margin-top: 12px;">
+                <div class="auth-field">
+                    <label for="oldPassword">Password Lama</label>
+                    <input type="password" id="oldPassword" required />
+                </div>
+
+                <div class="auth-field">
+                    <label for="newPassword">Password Baru</label>
+                    <input type="password" id="newPassword" placeholder="Minimal 8 karakter" required />
+                </div>
+
+                <div class="auth-field">
+                    <label for="confirmNewPassword">Konfirmasi Password Baru</label>
+                    <input type="password" id="confirmNewPassword" placeholder="Ulangi password baru" required />
+                </div>
+
+                <button type="submit" id="savePasswordBtn" class="auth-submit-btn">
+                    <i class="bi bi-shield-check"></i> Perbarui Password
+                </button>
+            </form>
+        </section>
+    </main>
+
+    <footer class="site-footer compact-footer">
+        <div class="container footer-bottom">
+            © 2026 IMTF Pedia. Semua hak dilindungi.
+        </div>
+    </footer>
+
+    <script src="/formatRupiah.js"></script>
+    <script src="/auth.js"></script>
+    <script>
+        let currentUser = null;
+
+        const profileUsername = document.getElementById('profileUsername');
+        const profileRoleBadge = document.getElementById('profileRoleBadge');
+        const profileEmail = document.getElementById('profileEmail');
+        const profilePhone = document.getElementById('profilePhone');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        const trxTableBody = document.getElementById('trxTableBody');
+        const trxAlert = document.getElementById('trxAlert');
+        const refreshTrxBtn = document.getElementById('refreshTrxBtn');
+
+        const profileForm = document.getElementById('profileForm');
+        const editUsername = document.getElementById('editUsername');
+        const editPhone = document.getElementById('editPhone');
+        const profileConfirmPassword = document.getElementById('profileConfirmPassword');
+        const profileAlert = document.getElementById('profileAlert');
+        const saveProfileBtn = document.getElementById('saveProfileBtn');
+
+        const passwordForm = document.getElementById('passwordForm');
+        const oldPassword = document.getElementById('oldPassword');
+        const newPassword = document.getElementById('newPassword');
+        const confirmNewPassword = document.getElementById('confirmNewPassword');
+        const passwordAlert = document.getElementById('passwordAlert');
+        const savePasswordBtn = document.getElementById('savePasswordBtn');
+
+        function setAlert(el, type, msg) {
+            el.hidden = false;
+            el.className = `auth-alert is-${type}`;
+            el.innerHTML = '';
+            const icon = document.createElement('i');
+            icon.className = type === 'success' ? 'bi bi-check-circle-fill' : 'bi bi-exclamation-triangle-fill';
+            const span = document.createElement('span');
+            span.textContent = msg;
+            el.append(icon, span);
+        }
+
+        function formatDate(iso) {
+            if (!iso) return '-';
+            const d = new Date(iso);
+            if (Number.isNaN(d.getTime())) return String(iso);
+            return d.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+        }
+
+        function statusBadgeClass(status) {
+            const s = String(status || '').toLowerCase();
+            if (s === 'paid' || s === 'success') return 'payment-status-badge is-paid';
+            if (s === 'failed' || s === 'expired' || s === 'refunded') return 'payment-status-badge is-failed';
+            return 'payment-status-badge';
+        }
+
+        function renderUserBanner(user) {
+            currentUser = user;
+            profileUsername.textContent = user.username;
+            profileEmail.textContent = user.email;
+            profilePhone.textContent = `No. HP: ${user.phone || '-'}`;
+            profileRoleBadge.textContent = user.role;
+            profileRoleBadge.className = `role-badge ${user.role === 'admin' ? 'is-admin' : 'is-customer'}`;
+
+            editUsername.value = user.username || '';
+            editPhone.value = user.phone || '';
+        }
+
+        async function loadTransactions() {
+            trxTableBody.innerHTML = '<tr><td colspan="8" class="empty-table-state">Memuat riwayat transaksi...</td></tr>';
+            try {
+                const res = await authFetch('/users/me/transactions');
+                const data = await res.json();
+                if (!res.ok) {
+                    setAlert(trxAlert, 'error', data?.[0]?.message || 'Gagal memuat transaksi.');
+                    return;
+                }
+
+                const rows = data?.[0]?.payload || [];
+                if (rows.length === 0) {
+                    trxTableBody.innerHTML = '<tr><td colspan="8" class="empty-table-state">Belum ada riwayat transaksi pada akun ini.</td></tr>';
+                    return;
+                }
+
+                trxTableBody.innerHTML = '';
+                rows.forEach((trx) => {
+                    const tr = document.createElement('tr');
+
+                    const tdInv = document.createElement('td');
+                    const invStrong = document.createElement('strong');
+                    invStrong.textContent = trx.nomor_invoice;
+                    tdInv.appendChild(invStrong);
+
+                    const tdGame = document.createElement('td');
+                    const gTitle = document.createElement('strong');
+                    gTitle.textContent = trx.game_name;
+                    const pSub = document.createElement('div');
+                    pSub.style.color = 'var(--muted)';
+                    pSub.textContent = `${trx.product_name} (x${trx.quantity})`;
+                    tdGame.append(gTitle, pSub);
+
+                    const tdAcc = document.createElement('td');
+                    const accId = trx.game_zone_id ? `${trx.game_user_id} (${trx.game_zone_id})` : trx.game_user_id;
+                    tdAcc.textContent = trx.game_nickname ? `${trx.game_nickname} — ${accId}` : accId;
+
+                    const tdMethod = document.createElement('td');
+                    tdMethod.textContent = trx.payment_method_name || '-';
+
+                    const tdTotal = document.createElement('td');
+                    const totalStrong = document.createElement('strong');
+                    totalStrong.textContent = rupiah(Number(trx.total_amount));
+                    tdTotal.appendChild(totalStrong);
+
+                    const tdStatus = document.createElement('td');
+                    const badge = document.createElement('span');
+                    badge.className = statusBadgeClass(trx.status);
+                    badge.textContent = trx.status;
+                    tdStatus.appendChild(badge);
+
+                    const tdDate = document.createElement('td');
+                    tdDate.textContent = formatDate(trx.created_at);
+
+                    const tdAction = document.createElement('td');
+                    const checkBtn = document.createElement('button');
+                    checkBtn.type = 'button';
+                    checkBtn.className = 'action-btn';
+                    checkBtn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Cek Status';
+                    checkBtn.addEventListener('click', async () => {
+                        checkBtn.disabled = true;
+                        try {
+                            const statusRes = await fetch(`/api/midtrans/${encodeURIComponent(trx.nomor_invoice)}`);
+                            if (statusRes.ok) {
+                                await loadTransactions();
+                            } else {
+                                setAlert(trxAlert, 'error', 'Gagal memeriksa status Midtrans untuk transaksi ini.');
+                            }
+                        } catch {
+                            setAlert(trxAlert, 'error', 'Terjadi kesalahan saat memeriksa status.');
+                        } finally {
+                            checkBtn.disabled = false;
+                        }
+                    });
+                    tdAction.appendChild(checkBtn);
+
+                    tr.append(tdInv, tdGame, tdAcc, tdMethod, tdTotal, tdStatus, tdDate, tdAction);
+                    trxTableBody.appendChild(tr);
+                });
+            } catch (err) {
+                setAlert(trxAlert, 'error', err.message || 'Gagal memuat transaksi.');
+            }
+        }
+
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+                document.querySelectorAll('.tab-panel').forEach((p) => { p.hidden = true; });
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).hidden = false;
+            });
+        });
+
+        logoutBtn.addEventListener('click', handleLogout);
+        refreshTrxBtn.addEventListener('click', loadTransactions);
+
+        profileForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            profileAlert.hidden = true;
+            saveProfileBtn.disabled = true;
+
+            try {
+                const res = await authFetch('/users/me', {
+                    method: 'PATCH',
+                    body: JSON.stringify({
+                        username: editUsername.value.trim(),
+                        phone: editPhone.value.trim(),
+                        password: profileConfirmPassword.value,
+                    }),
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    setAlert(profileAlert, 'error', data?.[0]?.message || 'Gagal memperbarui profil.');
+                    return;
+                }
+                const updatedUser = data?.[0]?.payload;
+                if (updatedUser) renderUserBanner(updatedUser);
+                profileConfirmPassword.value = '';
+                await syncNavbarAuth();
+                setAlert(profileAlert, 'success', data?.[0]?.message || 'Profil berhasil diperbarui.');
+            } catch (err) {
+                setAlert(profileAlert, 'error', err.message || 'Terjadi kesalahan.');
+            } finally {
+                saveProfileBtn.disabled = false;
+            }
+        });
+
+        passwordForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            passwordAlert.hidden = true;
+
+            if (newPassword.value !== confirmNewPassword.value) {
+                setAlert(passwordAlert, 'error', 'Konfirmasi password baru tidak cocok.');
+                return;
+            }
+
+            savePasswordBtn.disabled = true;
+            try {
+                const res = await authFetch('/users/me/password', {
+                    method: 'PATCH',
+                    body: JSON.stringify({
+                        passwordLama: oldPassword.value,
+                        passwordBaru: newPassword.value,
+                    }),
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    setAlert(passwordAlert, 'error', data?.[0]?.message || 'Gagal mengganti password.');
+                    return;
+                }
+                passwordForm.reset();
+                setAlert(passwordAlert, 'success', data?.[0]?.message || 'Password berhasil diperbarui.');
+            } catch (err) {
+                setAlert(passwordAlert, 'error', err.message || 'Terjadi kesalahan.');
+            } finally {
+                savePasswordBtn.disabled = false;
+            }
+        });
+
+        (async () => {
+            const user = await getCurrentUser();
+            if (!user) {
+                window.location.href = `/login.html?redirect=${encodeURIComponent('/dashboard.html')}`;
+                return;
+            }
+            renderUserBanner(user);
+            await syncNavbarAuth();
+            await loadTransactions();
+        })();
+    </script>
+</body>
+</html>

@@ -4,6 +4,7 @@ const db = mysql.createPool({
     user: 'root',
     password: '',
     database: 'imtfpedia',
+    // ssl: { rejectUnauthorized: true }
 })
 
 module.exports = db;
