@@ -19,21 +19,28 @@
 	</head>
 	<body>
 		<header class="site-header">
-			<nav class="navbar container">
-				<a class="brand" href="/landing.html"
-					><span class="brand-mark"><i class="bi bi-gem"></i></span
-					><span>IMTF<span class="brand-accent">PEDIA</span></span></a
-				>
-				<div class="nav-links">
-					<a class="nav-link" href="/landing.html">Beranda</a>
-					<a class="nav-link active" href="/landing.html#games">Daftar Game</a>
-					<a class="nav-link" href="/landing.html#promo">Promo</a>
-				</div>
-				<a class="login-btn" href="/login.html"
-					><i class="bi bi-person"></i> Login</a
-				>
-			</nav>
-		</header>
+        <nav class="navbar container">
+            <a class="brand" href="/landing.html" aria-label="IMTF Pedia Beranda">
+                <span class="brand-mark"><i class="bi bi-gem"></i></span>
+                <span>IMTF<span class="brand-accent">PEDIA</span></span>
+            </a>
+
+            <div class="nav-links">
+                <a class="nav-link active" href="/landing.html">Beranda</a>
+                <a class="nav-link" href="/landing.html#games">Daftar Game</a>
+                <a class="nav-link" href="/landing.html#promo">Promo</a>
+                <a class="nav-link" href="/landing.htmlk#bantuan">Bantuan</a>
+            </div>
+
+            <form id="searchForm" class="search-form">
+                <i class="bi bi-search"></i>
+                <input id="searchInput" type="search" placeholder="Cari game..." aria-label="Cari game">
+            </form>
+
+            <!-- Tautan login disiapkan untuk halaman login yang akan dibuat berikutnya. -->
+            <a class="login-btn" href="/login.html"><i class="bi bi-person"></i> Login</a>
+        </nav>
+    </header>
 
 		<main class="container game-page">
 			<div class="breadcrumb">
@@ -202,13 +209,21 @@
 			</div>
 		</div>
 
-		<footer class="site-footer compact-footer">
-			<div class="container footer-bottom">
-				© 2026 IMTF Pedia. Semua hak dilindungi.
-			</div>
-		</footer>
+		<footer class="site-footer" id="bantuan">
+    	    <div class="container footer-main">
+    	        <div class="footer-about">
+    	            <a class="brand" href="/landing.html"><span class="brand-mark"><i class="bi bi-gem"></i></span><span>IMTF<span class="brand-accent">PEDIA</span></span></a>
+    	            <p>Tempat untuk memenuhi kebutuhan top up game favoritmu dengan alur yang praktis.</p>
+    	        </div>
+    	        <div class="footer-column"><h3>Navigasi</h3><a href="/landing.html">Beranda</a><a href="#/landing.htmlgames">Daftar Game</a><a href="/landing.html#promo">Info & Promo</a></div>
+    	        <div class="footer-column"><h3>Bantuan</h3><a href="mailto:help@imtfpedia.com">Email</a><a href="/landing.html#bantuan">Dukungan pelanggan</a><a href="/landing.html#bantuan">Syarat & privasi</a></div>
+    	        <div class="footer-column"><h3>Ikuti kami</h3><div class="social-links"><a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a><a href="#" aria-label="TikTok"><i class="bi bi-tiktok"></i></a><a href="#" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a></div></div>
+    	    </div>
+    	    <div class="footer-bottom"><div class="container">© 2026 IMTF Pedia. Semua hak dilindungi.</div></div>
+    	</footer>
 
 		<script src="/formatRupiah.js"></script>
+		<script src="/auth.js"></script>
 		<script>
 			let gameAktif = null;
 			let produkDipilih = null;
@@ -471,6 +486,7 @@
 					const response = await fetch("/api/midtrans", {
 						method: "POST",
 						headers: { "Content-Type": "application/json" },
+						credentials: "include",
 						body: JSON.stringify({
 							productId: produkDipilih.id_product,
 							paymentMethod: metodeDipilih.code,
@@ -547,8 +563,8 @@
 			function updateRingkasan() {
 				if (!metodeDipilih) {
 					totalBayarNumerik = Math.round(Number(hargaProdukDipilih) || 0);
-					fee.textContent = "Biaya admin: " + rupiah(0);
-					totalBayar.textContent = "Total pembayaran: " + rupiah(totalBayarNumerik);
+					fee.textContent = rupiah(0);
+					totalBayar.textContent = rupiah(totalBayarNumerik);
 					return;
 				}
 
@@ -559,8 +575,8 @@
 				);
 				totalBayarNumerik = Math.round(Number(hargaProdukDipilih) + biayaAdmin);
 
-				fee.textContent = "Biaya admin: " + rupiah(biayaAdmin);
-				totalBayar.textContent = "Total pembayaran: " + rupiah(totalBayarNumerik);
+				fee.textContent = rupiah(biayaAdmin);
+				totalBayar.textContent = rupiah(totalBayarNumerik);
 			}
 
 			async function cekAkun(game, userId, zoneId = "") {
@@ -764,7 +780,7 @@
 								gambarProductSummary.src = element.url;
 								gambarProductSummary.style.display = "inline";
 								namaProduk.textContent = element.nama_produk;
-								hargaProduk.textContent = "Harga produk: " + rupiah(hargaProdukDipilih);
+								hargaProduk.textContent = rupiah(hargaProdukDipilih);
 
 								updateRingkasan();
 
@@ -863,6 +879,7 @@
 				}
 			}
 
+			syncNavbarAuth();
 			ambilData();
 		</script>
 	</body>

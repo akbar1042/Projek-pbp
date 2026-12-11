@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#071a35" />
+    <title>Panel Admin | IMTF Pedia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+    <header class="site-header">
+        <nav class="navbar container">
+            <a class="brand" href="/landing.html" aria-label="IMTF Pedia Beranda">
+                <span class="brand-mark"><i class="bi bi-gem"></i></span>
+                <span>IMTF<span class="brand-accent">PEDIA</span></span>
+            </a>
+
+            <div class="nav-links">
+                <a class="nav-link active" href="/landing.html">Beranda</a>
+                <a class="nav-link" href="/landing.html#games">Daftar Game</a>
+                <a class="nav-link" href="/landing.html#promo">Promo</a>
+                <a class="nav-link" href="/landing.htmlk#bantuan">Bantuan</a>
+            </div>
+
+            <form id="searchForm" class="search-form">
+                <i class="bi bi-search"></i>
+                <input id="searchInput" type="search" placeholder="Cari game..." aria-label="Cari game">
+            </form>
+
+            <!-- Tautan login disiapkan untuk halaman login yang akan dibuat berikutnya. -->
+            <a class="login-btn" href="/login.html"><i class="bi bi-person"></i> Login</a>
+        </nav>
+    </header>
+
+    <main class="container dashboard-page">
+        <section class="profile-banner">
+            <div class="profile-identity">
+                <div class="profile-avatar"><i class="bi bi-shield-lock-fill"></i></div>
+                <div class="profile-meta">
+                    <span class="section-kicker">ADMINISTRATOR RBAC</span>
+                    <h1>
+                        Panel Admin IMTF Pedia
+                        <span class="role-badge is-admin">admin</span>
+                    </h1>
+                    <p id="adminIdentity">Memverifikasi akses admin...</p>
+                </div>
+            </div>
+
+            <div class="profile-actions">
+                <a class="action-btn" href="/dashboard.html">
+                    <i class="bi bi-person"></i> Profil Saya
+                </a>
+                <button id="logoutBtn" type="button" class="action-btn action-btn-danger">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </button>
+            </div>
+        </section>
+
+        <section class="stat-grid" aria-label="Statistik Sistem">
+            <article class="stat-card">
+                <span>Total Transaksi</span>
+                <strong id="statTotalTrx">-</strong>
+                <small id="statPaidTrx">0 terbayar</small>
+            </article>
+            <article class="stat-card">
+                <span>Total Pendapatan</span>
+                <strong id="statRevenue">-</strong>
+                <small>Status paid / processing / success</small>
+            </article>
+            <article class="stat-card">
+                <span>Pengguna Terdaftar</span>
+                <strong id="statUsers">-</strong>
+                <small>Customer &amp; Admin</small>
+            </article>
+            <article class="stat-card">
+                <span>Katalog Aktif</span>
+                <strong id="statCatalog">-</strong>
+                <small id="statCatalogSub">Game &amp; Produk</small>
+            </article>
+        </section>
+
+        <div class="tab-bar" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="adminTrxTab">
+                <i class="bi bi-receipt"></i> Kelola Transaksi
+            </button>
+            <button type="button" class="tab-btn" data-tab="adminCatalogTab">
+                <i class="bi bi-controller"></i> Game &amp; Produk
+            </button>
+            <button type="button" class="tab-btn" data-tab="adminUsersTab">
+                <i class="bi bi-people"></i> Kelola Pengguna
+            </button>
+        </div>
+
+        <section id="adminTrxTab" class="tab-panel panel-card">
+            <div class="panel-card-header">
+                <div>
+                    <h2>Semua Transaksi</h2>
+                    <p>Pantau transaksi guest maupun member dan perbarui status pesanan.</p>
+                </div>
+                <div class="panel-toolbar">
+                    <input type="search" id="trxSearchInput" class="panel-input" placeholder="Cari invoice / ID game / user..." />
+                    <select id="trxStatusFilter" class="panel-select">
+                        <option value="">Semua Status</option>
+                        <option value="pending">pending</option>
+                        <option value="paid">paid</option>
+                        <option value="processing">processing</option>
+                        <option value="success">success</option>
+                        <option value="failed">failed</option>
+                        <option value="expired">expired</option>
+                        <option value="refunded">refunded</option>
+                    </select>
+                    <button id="trxFilterBtn" type="button" class="action-btn">
+                        <i class="bi bi-funnel"></i> Filter
+                    </button>
+                </div>
+            </div>
+
+            <div id="adminTrxAlert" class="auth-alert" hidden></div>
+
+            <div class="data-table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Invoice</th>
+                            <th>Customer</th>
+                            <th>Game &amp; Produk</th>
+                            <th>Tujuan</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Ubah Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminTrxBody">
+                        <tr><td colspan="7" class="empty-table-state">Memuat transaksi...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="adminCatalogTab" class="tab-panel panel-card" hidden>
+            <div class="panel-card-header">
+                <div>
+                    <h2>Kelola Game &amp; Produk</h2>
+                    <p>Aktifkan/nonaktifkan game, tambah produk baru, atau ubah harga produk.</p>
+                </div>
+            </div>
+
+            <div id="adminCatalogAlert" class="auth-alert" hidden></div>
+
+            <h3 style="margin: 12px 0 10px; font-size: 15px;">Daftar Game</h3>
+            <div class="data-table-wrap" style="margin-bottom: 24px;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nama Game</th>
+                            <th>Publisher</th>
+                            <th>Slug</th>
+                            <th>Produk</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminGamesBody">
+                        <tr><td colspan="7" class="empty-table-state">Memuat daftar game...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 style="margin: 0 0 10px; font-size: 15px;">Tambah Produk Baru</h3>
+            <form id="addProductForm" class="inline-form-grid">
+                <select id="prodCategorySelect" class="panel-select" required>
+                    <option value="">Pilih Game &amp; Kategori...</option>
+                </select>
+                <input type="text" id="prodSkuInput" class="panel-input" placeholder="SKU (mis. ML50)" required />
+                <input type="text" id="prodNameInput" class="panel-input" placeholder="Nama Produk (mis. 50 Diamonds)" required />
+                <input type="number" id="prodCostInput" class="panel-input" placeholder="Harga Modal (Rp)" min="0" required />
+                <input type="number" id="prodPriceInput" class="panel-input" placeholder="Harga Jual (Rp)" min="1" required />
+                <button type="submit" id="addProductBtn" class="auth-submit-btn" style="margin-top: 0;">
+                    <i class="bi bi-plus-circle"></i> Tambah Produk
+                </button>
+            </form>
+
+            <h3 style="margin: 16px 0 10px; font-size: 15px;">Daftar Produk</h3>
+            <div class="data-table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>Game / Kategori</th>
+                            <th>Nama Produk</th>
+                            <th>Harga Jual</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminProductsBody">
+                        <tr><td colspan="6" class="empty-table-state">Memuat daftar produk...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="adminUsersTab" class="tab-panel panel-card" hidden>
+            <div class="panel-card-header">
+                <div>
+                    <h2>Kelola Pengguna</h2>
+                    <p>Lihat semua akun terdaftar dan atur hak akses role.</p>
+                </div>
+                <button id="refreshUsersBtn" type="button" class="action-btn">
+                    <i class="bi bi-arrow-clockwise"></i> Muat Ulang
+                </button>
+            </div>
+
+            <div id="adminUsersAlert" class="auth-alert" hidden></div>
+
+            <div class="data-table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>No. HP</th>
+                            <th>Transaksi</th>
+                            <th>Role</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminUsersBody">
+                        <tr><td colspan="7" class="empty-table-state">Memuat daftar pengguna...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer compact-footer">
+        <div class="container footer-bottom">
+            © 2026 IMTF Pedia. Semua hak dilindungi.
+        </div>
+    </footer>
+
+    <script src="/formatRupiah.js"></script>
+    <script src="/auth.js"></script>
+    <script>
+        let currentAdmin = null;
+        const STATUS_LIST = ['pending', 'paid', 'processing', 'success', 'failed', 'expired', 'refunded'];
+
+        function showAlert(el, type, msg) {
+            el.hidden = false;
+            el.className = `auth-alert is-${type}`;
+            el.innerHTML = '';
+            const icon = document.createElement('i');
+            icon.className = type === 'success' ? 'bi bi-check-circle-fill' : 'bi bi-exclamation-triangle-fill';
+            const span = document.createElement('span');
+            span.textContent = msg;
+            el.append(icon, span);
+        }
+
+        function statusBadgeClass(status) {
+            const s = String(status || '').toLowerCase();
+            if (s === 'paid' || s === 'success') return 'payment-status-badge is-paid';
+            if (s === 'failed' || s === 'expired' || s === 'refunded') return 'payment-status-badge is-failed';
+            return 'payment-status-badge';
+        }
+
+        async function loadStats() {
+            const res = await authFetch('/admin/stats');
+            if (!res.ok) return;
+            const data = await res.json();
+            const s = data?.[0]?.payload;
+            if (!s) return;
+
+            document.getElementById('statTotalTrx').textContent = s.total_transactions;
+            document.getElementById('statPaidTrx').textContent = `${s.paid_transactions} terbayar`;
+            document.getElementById('statRevenue').textContent = rupiah(s.total_revenue);
+            document.getElementById('statUsers').textContent = s.total_users;
+            document.getElementById('statCatalog').textContent = `${s.active_games} / ${s.active_products}`;
+            document.getElementById('statCatalogSub').textContent = `Dari ${s.total_games} game & ${s.total_products} produk`;
+        }
+
+        async function loadTransactions() {
+            const body = document.getElementById('adminTrxBody');
+            const alertEl = document.getElementById('adminTrxAlert');
+            const status = document.getElementById('trxStatusFilter').value;
+            const q = document.getElementById('trxSearchInput').value.trim();
+
+            const params = new URLSearchParams();
+            if (status) params.set('status', status);
+            if (q) params.set('q', q);
+
+            const res = await authFetch(`/admin/transactions?${params.toString()}`);
+            const data = await res.json();
+            if (!res.ok) {
+                showAlert(alertEl, 'error', data?.[0]?.message || 'Gagal memuat transaksi.');
+                return;
+            }
+
+            const rows = data?.[0]?.payload || [];
+            if (rows.length === 0) {
+                body.innerHTML = '<tr><td colspan="7" class="empty-table-state">Tidak ada transaksi ditemukan.</td></tr>';
+                return;
+            }
+
+            body.innerHTML = '';
+            rows.forEach((trx) => {
+                const tr = document.createElement('tr');
+
+                const tdInv = document.createElement('td');
+                const invStrong = document.createElement('strong');
+                invStrong.textContent = trx.nomor_invoice;
+                tdInv.appendChild(invStrong);
+
+                const tdCust = document.createElement('td');
+                tdCust.textContent = trx.user_username ? `${trx.user_username} (${trx.user_email})` : 'Guest';
+
+                const tdGame = document.createElement('td');
+                tdGame.textContent = `${trx.game_name} — ${trx.product_name}`;
+
+                const tdTarget = document.createElement('td');
+                tdTarget.textContent = trx.game_zone_id ? `${trx.game_user_id} (${trx.game_zone_id})` : trx.game_user_id;
+
+                const tdTotal = document.createElement('td');
+                tdTotal.textContent = rupiah(Number(trx.total_amount));
+
+                const tdStatus = document.createElement('td');
+                const badge = document.createElement('span');
+                badge.className = statusBadgeClass(trx.status);
+                badge.textContent = trx.status;
+                tdStatus.appendChild(badge);
+
+                const tdEdit = document.createElement('td');
+                tdEdit.style.display = 'flex';
+                tdEdit.style.gap = '6px';
+                const select = document.createElement('select');
+                select.className = 'status-select';
+                STATUS_LIST.forEach((optVal) => {
+                    const opt = document.createElement('option');
+                    opt.value = optVal;
+                    opt.textContent = optVal;
+                    if (optVal === trx.status) opt.selected = true;
+                    select.appendChild(opt);
+                });
+                const saveBtn = document.createElement('button');
+                saveBtn.type = 'button';
+                saveBtn.className = 'action-btn';
+                saveBtn.textContent = 'Simpan';
+                saveBtn.addEventListener('click', async () => {
+                    saveBtn.disabled = true;
+                    try {
+                        const patchRes = await authFetch(`/admin/transactions/${trx.id_transaction}/status`, {
+                            method: 'PATCH',
+                            body: JSON.stringify({ status: select.value }),
+                        });
+                        const patchData = await patchRes.json();
+                        if (!patchRes.ok) {
+                            showAlert(alertEl, 'error', patchData?.[0]?.message || 'Gagal ubah status.');
+                            return;
+                        }
+                        showAlert(alertEl, 'success', `Status ${trx.nomor_invoice} diubah ke ${select.value}.`);
+                        await Promise.all([loadTransactions(), loadStats()]);
+                    } finally {
+                        saveBtn.disabled = false;
+                    }
+                });
+                tdEdit.append(select, saveBtn);
+
+                tr.append(tdInv, tdCust, tdGame, tdTarget, tdTotal, tdStatus, tdEdit);
+                body.appendChild(tr);
+            });
+        }
+
+        async function loadCatalog() {
+            const gamesBody = document.getElementById('adminGamesBody');
+            const productsBody = document.getElementById('adminProductsBody');
+            const catSelect = document.getElementById('prodCategorySelect');
+            const alertEl = document.getElementById('adminCatalogAlert');
+
+            const [gamesRes, productsRes] = await Promise.all([
+                authFetch('/admin/games'),
+                authFetch('/admin/products'),
+            ]);
+
+            const gamesData = await gamesRes.json();
+            const productsData = await productsRes.json();
+
+            if (!gamesRes.ok || !productsRes.ok) {
+                showAlert(alertEl, 'error', 'Gagal memuat katalog game dan produk.');
+                return;
+            }
+
+            const games = gamesData?.[0]?.payload || [];
+            const products = productsData?.[0]?.payload || [];
+
+            catSelect.innerHTML = '<option value="">Pilih Game & Kategori...</option>';
+            gamesBody.innerHTML = '';
+            games.forEach((game) => {
+                (game.categories || []).forEach((cat) => {
+                    const opt = document.createElement('option');
+                    opt.value = cat.id_category;
+                    opt.textContent = `${game.name} — ${cat.name}`;
+                    catSelect.appendChild(opt);
+                });
+
+                const tr = document.createElement('tr');
+                const tdId = document.createElement('td');
+                tdId.textContent = game.id_game;
+                const tdName = document.createElement('td');
+                const nameStrong = document.createElement('strong');
+                nameStrong.textContent = game.name;
+                tdName.appendChild(nameStrong);
+                const tdPub = document.createElement('td');
+                tdPub.textContent = game.publisher || '-';
+                const tdSlug = document.createElement('td');
+                tdSlug.textContent = game.slug;
+                const tdCount = document.createElement('td');
+                tdCount.textContent = game.product_count;
+
+                const tdStatus = document.createElement('td');
+                const badge = document.createElement('span');
+                badge.className = Number(game.is_active) === 1 ? 'payment-status-badge is-paid' : 'payment-status-badge is-failed';
+                badge.textContent = Number(game.is_active) === 1 ? 'aktif' : 'nonaktif';
+                tdStatus.appendChild(badge);
+
+                const tdAct = document.createElement('td');
+                const toggleBtn = document.createElement('button');
+                toggleBtn.type = 'button';
+                toggleBtn.className = 'action-btn';
+                toggleBtn.textContent = Number(game.is_active) === 1 ? 'Nonaktifkan' : 'Aktifkan';
+                toggleBtn.addEventListener('click', async () => {
+                    toggleBtn.disabled = true;
+                    const nextActive = Number(game.is_active) === 1 ? 0 : 1;
+                    const res = await authFetch(`/admin/games/${game.id_game}`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({ is_active: nextActive }),
+                    });
+                    if (res.ok) {
+                        showAlert(alertEl, 'success', `Status game ${game.name} diperbarui.`);
+                        await Promise.all([loadCatalog(), loadStats()]);
+                    }
+                    toggleBtn.disabled = false;
+                });
+                tdAct.appendChild(toggleBtn);
+
+                tr.append(tdId, tdName, tdPub, tdSlug, tdCount, tdStatus, tdAct);
+                gamesBody.appendChild(tr);
+            });
+
+            productsBody.innerHTML = '';
+            products.forEach((prod) => {
+                const tr = document.createElement('tr');
+
+                const tdSku = document.createElement('td');
+                tdSku.textContent = prod.sku_code;
+
+                const tdGameCat = document.createElement('td');
+                tdGameCat.textContent = `${prod.game_name} / ${prod.category_name}`;
+
+                const tdName = document.createElement('td');
+                tdName.textContent = prod.name;
+
+                const tdPrice = document.createElement('td');
+                const priceInput = document.createElement('input');
+                priceInput.type = 'number';
+                priceInput.className = 'panel-input';
+                priceInput.style.minHeight = '34px';
+                priceInput.style.width = '120px';
+                priceInput.value = Number(prod.price);
+                tdPrice.appendChild(priceInput);
+
+                const tdStatus = document.createElement('td');
+                const badge = document.createElement('span');
+                badge.className = Number(prod.is_active) === 1 ? 'payment-status-badge is-paid' : 'payment-status-badge is-failed';
+                badge.textContent = Number(prod.is_active) === 1 ? 'aktif' : 'nonaktif';
+                tdStatus.appendChild(badge);
+
+                const tdAct = document.createElement('td');
+                tdAct.style.display = 'flex';
+                tdAct.style.gap = '6px';
+
+                const savePriceBtn = document.createElement('button');
+                savePriceBtn.type = 'button';
+                savePriceBtn.className = 'action-btn';
+                savePriceBtn.textContent = 'Simpan Harga';
+                savePriceBtn.addEventListener('click', async () => {
+                    savePriceBtn.disabled = true;
+                    const res = await authFetch(`/admin/products/${prod.id_product}`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({ price: Number(priceInput.value) }),
+                    });
+                    const d = await res.json();
+                    showAlert(alertEl, res.ok ? 'success' : 'error', d?.[0]?.message || 'Status diperbarui.');
+                    if (res.ok) await loadCatalog();
+                    savePriceBtn.disabled = false;
+                });
+
+                const toggleBtn = document.createElement('button');
+                toggleBtn.type = 'button';
+                toggleBtn.className = Number(prod.is_active) === 1 ? 'action-btn action-btn-danger' : 'action-btn';
+                toggleBtn.textContent = Number(prod.is_active) === 1 ? 'Nonaktifkan' : 'Aktifkan';
+                toggleBtn.addEventListener('click', async () => {
+                    toggleBtn.disabled = true;
+                    const nextActive = Number(prod.is_active) === 1 ? 0 : 1;
+                    const res = await authFetch(`/admin/products/${prod.id_product}`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({ is_active: nextActive }),
+                    });
+                    if (res.ok) {
+                        showAlert(alertEl, 'success', `Produk ${prod.name} diperbarui.`);
+                        await Promise.all([loadCatalog(), loadStats()]);
+                    }
+                    toggleBtn.disabled = false;
+                });
+
+                tdAct.append(savePriceBtn, toggleBtn);
+                tr.append(tdSku, tdGameCat, tdName, tdPrice, tdStatus, tdAct);
+                productsBody.appendChild(tr);
+            });
+        }
+
+        async function loadUsers() {
+            const body = document.getElementById('adminUsersBody');
+            const alertEl = document.getElementById('adminUsersAlert');
+            const res = await authFetch('/admin/users');
+            const data = await res.json();
+            if (!res.ok) {
+                showAlert(alertEl, 'error', data?.[0]?.message || 'Gagal memuat pengguna.');
+                return;
+            }
+
+            const users = data?.[0]?.payload || [];
+            body.innerHTML = '';
+            users.forEach((u) => {
+                const tr = document.createElement('tr');
+
+                const tdId = document.createElement('td');
+                tdId.textContent = u.id_user;
+
+                const tdUser = document.createElement('td');
+                const strong = document.createElement('strong');
+                strong.textContent = u.username;
+                tdUser.appendChild(strong);
+
+                const tdEmail = document.createElement('td');
+                tdEmail.textContent = u.email;
+
+                const tdPhone = document.createElement('td');
+                tdPhone.textContent = u.phone || '-';
+
+                const tdTrx = document.createElement('td');
+                tdTrx.textContent = u.transaction_count;
+
+                const tdRole = document.createElement('td');
+                const badge = document.createElement('span');
+                badge.className = `role-badge ${u.role === 'admin' ? 'is-admin' : 'is-customer'}`;
+                badge.textContent = u.role;
+                tdRole.appendChild(badge);
+
+                const tdAct = document.createElement('td');
+                const toggleRoleBtn = document.createElement('button');
+                toggleRoleBtn.type = 'button';
+                toggleRoleBtn.className = 'action-btn';
+                const targetRole = u.role === 'admin' ? 'customer' : 'admin';
+                toggleRoleBtn.textContent = u.role === 'admin' ? 'Jadikan Customer' : 'Jadikan Admin';
+                if (currentAdmin && Number(u.id_user) === Number(currentAdmin.id_user)) {
+                    toggleRoleBtn.disabled = true;
+                    toggleRoleBtn.title = 'Tidak bisa mengubah role sendiri';
+                }
+                toggleRoleBtn.addEventListener('click', async () => {
+                    toggleRoleBtn.disabled = true;
+                    const patchRes = await authFetch(`/admin/users/${u.id_user}/role`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({ role: targetRole }),
+                    });
+                    const patchData = await patchRes.json();
+                    showAlert(alertEl, patchRes.ok ? 'success' : 'error', patchData?.[0]?.message || 'Role diperbarui.');
+                    if (patchRes.ok) await loadUsers();
+                });
+                tdAct.appendChild(toggleRoleBtn);
+
+                tr.append(tdId, tdUser, tdEmail, tdPhone, tdTrx, tdRole, tdAct);
+                body.appendChild(tr);
+            });
+        }
+
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+                document.querySelectorAll('.tab-panel').forEach((p) => { p.hidden = true; });
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).hidden = false;
+            });
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+        document.getElementById('trxFilterBtn').addEventListener('click', loadTransactions);
+        document.getElementById('refreshUsersBtn').addEventListener('click', loadUsers);
+
+        document.getElementById('addProductForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const alertEl = document.getElementById('adminCatalogAlert');
+            const btn = document.getElementById('addProductBtn');
+            btn.disabled = true;
+
+            try {
+                const res = await authFetch('/admin/products', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        id_category: Number(document.getElementById('prodCategorySelect').value),
+                        sku_code: document.getElementById('prodSkuInput').value.trim(),
+                        name: document.getElementById('prodNameInput').value.trim(),
+                        cost_price: Number(document.getElementById('prodCostInput').value),
+                        price: Number(document.getElementById('prodPriceInput').value),
+                    }),
+                });
+                const data = await res.json();
+                showAlert(alertEl, res.ok ? 'success' : 'error', data?.[0]?.message || 'Gagal menambah produk.');
+                if (res.ok) {
+                    event.target.reset();
+                    await Promise.all([loadCatalog(), loadStats()]);
+                }
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        (async () => {
+            const user = await getCurrentUser();
+            if (!user) {
+                window.location.href = `/login.html?redirect=${encodeURIComponent('/admin.html')}`;
+                return;
+            }
+            if (user.role !== 'admin') {
+                window.location.href = '/dashboard.html';
+                return;
+            }
+            currentAdmin = user;
+            document.getElementById('adminIdentity').textContent = `Masuk sebagai ${user.username} (${user.email})`;
+            await syncNavbarAuth();
+            await Promise.all([loadStats(), loadTransactions(), loadCatalog(), loadUsers()]);
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#071a35" />
+    <title>Daftar Akun | IMTF Pedia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+    <header class="site-header">
+        <nav class="navbar container">
+            <a class="brand" href="/landing.html" aria-label="IMTF Pedia Beranda">
+                <span class="brand-mark"><i class="bi bi-gem"></i></span>
+                <span>IMTF<span class="brand-accent">PEDIA</span></span>
+            </a>
+
+            <div class="nav-links">
+                <a class="nav-link" href="/landing.html">Beranda</a>
+                <a class="nav-link" href="/landing.html#games">Daftar Game</a>
+                <a class="nav-link" href="/landing.html#promo">Promo</a>
+            </div>
+
+            <a class="login-btn" href="/login.html"><i class="bi bi-person"></i> Login</a>
+        </nav>
+    </header>
+
+    <main class="auth-page">
+        <section class="auth-card" aria-labelledby="registerTitle">
+            <div class="auth-header">
+                <span class="section-kicker">BUAT AKUN BARU</span>
+                <h1 id="registerTitle">Daftar IMTF Pedia</h1>
+                <p>Simpan riwayat pesanan top up dan kelola akun dalam satu tempat.</p>
+            </div>
+
+            <div id="authAlert" class="auth-alert" role="alert" hidden></div>
+
+            <form id="formReg" class="auth-form" novalidate>
+                <div class="auth-field">
+                    <label for="email">Email</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="nama@email.com"
+                        autocomplete="email"
+                        required
+                    />
+                </div>
+
+                <div class="auth-field">
+                    <label for="username">Username</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Minimal 5 karakter tanpa spasi"
+                        autocomplete="username"
+                        maxlength="20"
+                        required
+                    />
+                    <span class="auth-hint">5–20 karakter, tanpa spasi.</span>
+                </div>
+
+                <div class="auth-field">
+                    <label for="password">Password</label>
+                    <div class="auth-input-wrap">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Minimal 8 karakter"
+                            autocomplete="new-password"
+                            required
+                        />
+                        <button type="button" id="togglePassword" class="auth-toggle-pw" aria-label="Tampilkan password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="auth-field">
+                    <label for="confirmPassword">Konfirmasi Password</label>
+                    <input
+                        type="password"
+                        id="confirmPassword"
+                        name="confirmPassword"
+                        placeholder="Ulangi password"
+                        autocomplete="new-password"
+                        required
+                    />
+                </div>
+
+                <button type="submit" id="submitBtn" class="auth-submit-btn">
+                    <i class="bi bi-person-plus"></i> Daftar Sekarang
+                </button>
+            </form>
+
+            <p class="auth-switch">
+                Sudah punya akun? <a href="/login.html">Masuk di sini</a>
+            </p>
+        </section>
+    </main>
+
+    <footer class="site-footer compact-footer">
+        <div class="container footer-bottom">
+            © 2026 IMTF Pedia. Semua hak dilindungi.
+        </div>
+    </footer>
+
+    <script src="/auth.js"></script>
+    <script>
+        const formReg = document.getElementById('formReg');
+        const emailInput = document.getElementById('email');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirmPassword');
+        const togglePassword = document.getElementById('togglePassword');
+        const submitBtn = document.getElementById('submitBtn');
+        const authAlert = document.getElementById('authAlert');
+
+        function showAlert(type, message) {
+            authAlert.hidden = false;
+            authAlert.className = `auth-alert is-${type}`;
+            authAlert.innerHTML = '';
+            const icon = document.createElement('i');
+            icon.className = type === 'success'
+                ? 'bi bi-check-circle-fill'
+                : type === 'info'
+                    ? 'bi bi-info-circle-fill'
+                    : 'bi bi-exclamation-triangle-fill';
+            const span = document.createElement('span');
+            span.textContent = message;
+            authAlert.append(icon, span);
+        }
+
+        togglePassword.addEventListener('click', () => {
+            const isHidden = passwordInput.type === 'password';
+            passwordInput.type = isHidden ? 'text' : 'password';
+            confirmPasswordInput.type = isHidden ? 'text' : 'password';
+            togglePassword.innerHTML = isHidden
+                ? '<i class="bi bi-eye-slash"></i>'
+                : '<i class="bi bi-eye"></i>';
+        });
+
+        (async () => {
+            const user = await getCurrentUser();
+            if (user) {
+                window.location.href = '/dashboard.html';
+            }
+        })();
+
+        formReg.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const email = emailInput.value.trim();
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+
+            if (!email || !username || !password || !confirmPassword) {
+                showAlert('error', 'Semua kolom wajib diisi.');
+                return;
+            }
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showAlert('error', 'Format email tidak valid.');
+                return;
+            }
+
+            if (username.length < 5 || username.length > 20 || username.includes(' ')) {
+                showAlert('error', 'Username harus 5-20 karakter tanpa spasi.');
+                return;
+            }
+
+            if (password.length < 8) {
+                showAlert('error', 'Password minimal 8 karakter.');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showAlert('error', 'Konfirmasi password tidak cocok.');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Mendaftarkan...';
+
+            try {
+                const result = await handleRegister(email, username, password);
+                if (result.ok) {
+                    showAlert('success', 'Registrasi berhasil! Mengalihkan ke halaman login...');
+                    setTimeout(() => {
+                        window.location.href = '/login.html';
+                    }, 900);
+                } else {
+                    showAlert('error', result.message);
+                }
+            } catch {
+                showAlert('error', 'Tidak dapat terhubung ke server. Coba lagi.');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="bi bi-person-plus"></i> Daftar Sekarang';
+            }
+        });
+    </script>
+</body>
+</html>

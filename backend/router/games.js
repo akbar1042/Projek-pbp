@@ -1,5 +1,5 @@
 const router = require('express').Router();
-const response = require('../response');
+const response = require('../utils');
 const db = require('../connection');
 
 router.get('/', async (req, res) => {
