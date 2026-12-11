@@ -16,8 +16,8 @@ function getAllowedOrigins() {
         origins.add(normalizeOrigin(process.env.PUBLIC_BASE_URL));
     }
 
-    if (process.env.CORS_ORIGIN) {
-        process.env.CORS_ORIGIN.split(',').forEach((item) => {
+    if (process.env.PUBLIC_BASE_URL) {
+        process.env.PUBLIC_BASE_URL.split(',').forEach((item) => {
             const clean = normalizeOrigin(item);
             if (clean) origins.add(clean);
         });
