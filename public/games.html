@@ -395,7 +395,7 @@
 					'<i class="bi bi-hourglass-split"></i> Mengecek...';
 				try {
 					const res = await fetch(
-						`/api/${encodeURIComponent(transaksiAktif.order_id)}`,
+						`/api/midtrans/${encodeURIComponent(transaksiAktif.order_id)}`,
 					);
 					const result = await res.json();
 					if (!res.ok) {
@@ -468,7 +468,7 @@
 				orderNow.innerHTML = '<i class="bi bi-hourglass-split"></i> Memproses...';
 
 				try {
-					const response = await fetch("/api/core-api", {
+					const response = await fetch("/api/midtrans", {
 						method: "POST",
 						headers: { "Content-Type": "application/json" },
 						body: JSON.stringify({
@@ -602,7 +602,7 @@
 				tampilkanStatusAkun("loading", "Sedang mengecek akun...");
 
 				try {
-					const response = await fetch(`/api/cek-akun?${params.toString()}`);
+					const response = await fetch(`/api/games/cek-akun?${params.toString()}`);
 					const result = await response.json();
 					const data = result[0]?.payload || result;
 
@@ -648,9 +648,11 @@
 				const belumPilih = document.getElementById("belumPilih");
 				const order = document.getElementById("btnOrder");
 				const namaMetode = document.getElementById("namaMetode");
-				const slug = window.location.pathname.split("/").filter(Boolean).pop();
+				const params = new URLSearchParams(window.location.search);
+				const gameId = params.get("id"); // Mengambil angka "1" dari games.html?id=1
+
 				try {
-					const product = await fetch(`/api/games/${slug}`);
+					const product = await fetch(`/api/games/${gameId}`);
 					const paymentMethod = await fetch("/api/paymentMethod");
 
 					if (!product.ok) throw new Error("Terjadi kesalahan di server");

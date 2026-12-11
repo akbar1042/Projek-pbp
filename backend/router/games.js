@@ -1,0 +1,140 @@
+const router = require('express').Router();
+const response = require('../response');
+const db = require('../connection');
+
+router.get('/', async (req, res) => {
+    try {
+        const [fields] = await db.execute('SELECT id_game, name, publisher, slug, thumbnail_url FROM games WHERE is_active = 1');
+
+        response(201, fields, "Tabel games", res);
+    } catch (err) {
+        response(500, '', err.message, res);
+    }
+})
+
+router.get('/cek-akun', async (req, res) => {
+    try {
+        const { code, id, zone } = req.query;
+
+        if (!code || !id) {
+            return response(400, { success: false }, 'Parameter code dan id wajib diisi', res);
+        }
+
+        const params = new URLSearchParams({
+            id: String(id).trim(),
+        });
+
+        if (zone && String(zone).trim() !== '') {
+            const cleanZone = String(zone).trim();
+            params.set('zone', cleanZone);
+            params.set('server', cleanZone);
+        }
+
+        const apiUrl = `https://api.isan.eu.org/nickname/${encodeURIComponent(String(code).trim())}?${params.toString()}`;
+        const apiRes = await fetch(apiUrl, {
+            headers: {
+                Accept: 'application/json',
+                'User-Agent': 'Mozilla/5.0',
+            },
+        });
+
+        const rawText = await apiRes.text();
+        let data;
+        try {
+            data = JSON.parse(rawText);
+        } catch {
+            return response(502, { success: false }, 'Respons dari server validasi akun tidak valid', res);
+        }
+
+        if (data && data.success && data.name) {
+            return response(200, {
+                success: true,
+                name: data.name,
+                game: data.game || null,
+            }, 'Akun ditemukan', res);
+        }
+
+        return response(200, {
+            success: false,
+            message: data?.message || 'Akun tidak ditemukan',
+        }, 'Akun tidak ditemukan', res);
+    } catch (err) {
+        response(500, { success: false }, err.message, res);
+    }
+});
+
+router.get('/:id', async (req, res) => {
+    try {
+        const { id } = req.params;
+        const [judul] = await db.execute(`
+            SELECT 
+            name, 
+            publisher, 
+            thumbnail_url,
+            user_id_label,
+            requires_zone_id,
+            api_code
+            FROM games 
+            WHERE is_active = 1
+            AND id_game = ?`, [id]
+        );
+
+        const [kategori] = await db.execute(`
+                                            SELECT 
+                                            p.id_product,
+                                            pc.id_game,
+                                            pc.id_category,
+                                            pc.name AS nama_kategori, 
+                                            g.id_game, 
+                                            g.name AS nama_game,  
+                                            g.thumbnail_url,
+                                            p.id_category,
+                                            p.name AS nama_produk,
+                                            p.sku_code,
+                                            p.base_amount,
+                                            p.bonus_amount,
+                                            p.price,
+                                            p.sort_order,
+                                            p.image_url,
+                                            p.is_active AS isAktifproduk
+                                            FROM product_categories pc
+                                            INNER JOIN games g
+                                            ON pc.id_game = g.id_game 
+                                            INNER JOIN products p
+                                            on pc.id_category = p.id_category
+                                            WHERE g.id_game = ? AND p.is_active = 1
+                                            ORDER BY pc.sort_order DESC, p.sort_order ASC`, [id]
+        );
+
+        const hasil = []
+
+        for (const product of judul) {
+            hasil.push(product)
+        }
+
+
+        if (kategori.length === 0) {
+            return response(404, '', 'Game atau kategori tidak ditemukan', res);
+        }
+
+        for (const product of kategori) {
+            hasil.push({
+                id_product: product.id_product,
+                kategori: product.nama_kategori,
+                nama_produk: product.nama_produk,
+                sku_code: product.sku_code,
+                base_amount: product.base_amount,
+                bonus_amount: product.bonus_amount,
+                harga: product.price,
+                url: product.image_url
+            })
+        }
+
+        response(200, hasil, "Products", res);
+
+    } catch (err) {
+        response(500, '', err.message, res);
+    }
+})
+
+module.exports = router;
