@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#071a35" />
+    <meta name="theme-color" content="#0B0D10" />
     <title>Dashboard Akun | IMTF Pedia</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,15 +15,15 @@
     <header class="site-header">
         <nav class="navbar container">
             <a class="brand" href="/landing.html" aria-label="IMTF Pedia Beranda">
-                <span class="brand-mark"><i class="bi bi-gem"></i></span>
+                <span class="brand-mark"><img src="/assets/logo.png" alt="Logo" /></span>
                 <span>IMTF<span class="brand-accent">PEDIA</span></span>
             </a>
 
             <div class="nav-links">
-                <a class="nav-link active" href="/landing.html">Beranda</a>
+                <a class="nav-link" href="/landing.html">Beranda</a>
                 <a class="nav-link" href="/landing.html#games">Daftar Game</a>
                 <a class="nav-link" href="/landing.html#promo">Promo</a>
-                <a class="nav-link" href="/landing.htmlk#bantuan">Bantuan</a>
+                <a class="nav-link" href="/landing.html#bantuan">Bantuan</a>
             </div>
 
             <form id="searchForm" class="search-form">
@@ -34,6 +34,7 @@
             <!-- Tautan login disiapkan untuk halaman login yang akan dibuat berikutnya. -->
             <a class="login-btn" href="/login.html"><i class="bi bi-person"></i> Login</a>
         </nav>
+    </header>
 
     <main class="container dashboard-page">
         <section class="profile-banner">
@@ -275,7 +276,7 @@
                     const gTitle = document.createElement('strong');
                     gTitle.textContent = trx.game_name;
                     const pSub = document.createElement('div');
-                    pSub.style.color = 'var(--muted)';
+                    pSub.style.color = 'var(--dark-muted)';
                     pSub.textContent = `${trx.product_name} (x${trx.quantity})`;
                     tdGame.append(gTitle, pSub);
 

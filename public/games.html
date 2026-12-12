@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<meta name="theme-color" content="#071a35" />
+		<meta name="theme-color" content="#0B0D10" />
 		<title>Top Up Game | IMTF Pedia</title>
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,36 +19,39 @@
 	</head>
 	<body>
 		<header class="site-header">
-        <nav class="navbar container">
-            <a class="brand" href="/landing.html" aria-label="IMTF Pedia Beranda">
-                <span class="brand-mark"><i class="bi bi-gem"></i></span>
-                <span>IMTF<span class="brand-accent">PEDIA</span></span>
-            </a>
+			<nav class="navbar container">
+				<a class="brand" href="/landing.html" aria-label="IMTF Pedia Beranda">
+					<span class="brand-mark"><img src="/assets/logo.png" alt="Logo" /></span>
+					<span>IMTF<span class="brand-accent">PEDIA</span></span>
+				</a>
 
-            <div class="nav-links">
-                <a class="nav-link active" href="/landing.html">Beranda</a>
-                <a class="nav-link" href="/landing.html#games">Daftar Game</a>
-                <a class="nav-link" href="/landing.html#promo">Promo</a>
-                <a class="nav-link" href="/landing.htmlk#bantuan">Bantuan</a>
-            </div>
+				<div class="nav-links">
+					<a class="nav-link" href="/landing.html">Beranda</a>
+					<a class="nav-link active" href="/landing.html#games">Daftar Game</a>
+					<a class="nav-link" href="/landing.html#promo">Promo</a>
+					<a class="nav-link" href="/landing.html#bantuan">Bantuan</a>
+				</div>
 
-            <form id="searchForm" class="search-form">
-                <i class="bi bi-search"></i>
-                <input id="searchInput" type="search" placeholder="Cari game..." aria-label="Cari game">
-            </form>
+				<form id="searchForm" class="search-form">
+					<i class="bi bi-search"></i>
+					<input
+						id="searchInput"
+						type="search"
+						placeholder="Cari game..."
+						aria-label="Cari game"
+					/>
+				</form>
 
-            <!-- Tautan login disiapkan untuk halaman login yang akan dibuat berikutnya. -->
-            <a class="login-btn" href="/login.html"><i class="bi bi-person"></i> Login</a>
-        </nav>
-    </header>
+				<a class="login-btn" href="/login.html"><i class="bi bi-person"></i> Login</a>
+			</nav>
+		</header>
 
-		<main class="container game-page">
-			<div class="breadcrumb">
-				<a href="/landing.html">Beranda</a><i class="bi bi-chevron-right"></i
-				><span>Top Up Game</span>
-			</div>
+		<section class="banner-imtf">
+			<img src="/assets/banner.jpeg" alt="Banner IMTF Pedia" />
+		</section>
 
-			<section class="game-hero-card">
+		<section class="game-hero-card">
+			<div class="container">
 				<div class="game-identity">
 					<img id="gambarGame" src="" alt="Logo game" />
 					<div>
@@ -57,11 +60,15 @@
 						<p id="publisher"></p>
 					</div>
 				</div>
-				<div class="game-hero-badge">
-					<i class="bi bi-shield-check"></i
-					><span>Isi data dengan benar sebelum memesan</span>
-				</div>
-			</section>
+			</div>
+		</section>
+
+		<!-- TETAP DI DALAM MAIN: hanya breadcrumb & checkout-layout -->
+		<main class="container game-page">
+			<div class="breadcrumb">
+				<a href="/landing.html">Beranda</a><i class="bi bi-chevron-right"></i
+				><span>Top Up Game</span>
+			</div>
 
 			<div class="checkout-layout">
 				<div class="checkout-main">
@@ -210,17 +217,39 @@
 		</div>
 
 		<footer class="site-footer" id="bantuan">
-    	    <div class="container footer-main">
-    	        <div class="footer-about">
-    	            <a class="brand" href="/landing.html"><span class="brand-mark"><i class="bi bi-gem"></i></span><span>IMTF<span class="brand-accent">PEDIA</span></span></a>
-    	            <p>Tempat untuk memenuhi kebutuhan top up game favoritmu dengan alur yang praktis.</p>
-    	        </div>
-    	        <div class="footer-column"><h3>Navigasi</h3><a href="/landing.html">Beranda</a><a href="#/landing.htmlgames">Daftar Game</a><a href="/landing.html#promo">Info & Promo</a></div>
-    	        <div class="footer-column"><h3>Bantuan</h3><a href="mailto:help@imtfpedia.com">Email</a><a href="/landing.html#bantuan">Dukungan pelanggan</a><a href="/landing.html#bantuan">Syarat & privasi</a></div>
-    	        <div class="footer-column"><h3>Ikuti kami</h3><div class="social-links"><a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a><a href="#" aria-label="TikTok"><i class="bi bi-tiktok"></i></a><a href="#" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a></div></div>
-    	    </div>
-    	    <div class="footer-bottom"><div class="container">© 2026 IMTF Pedia. Semua hak dilindungi.</div></div>
-    	</footer>
+			<div class="container footer-main">
+				<div class="footer-about">
+					<a class="brand" href="/landing.html">
+						<span class="brand-mark"><img src="/assets/logo.png" alt="Logo" /></span>
+						<span>IMTF<span class="brand-accent">PEDIA</span></span>
+					</a>
+					<p>Tempat untuk memenuhi kebutuhan top up game favoritmu dengan alur yang praktis.</p>
+				</div>
+				<div class="footer-column">
+					<h3>Navigasi</h3>
+					<a href="/landing.html">Beranda</a>
+					<a href="/landing.html#games">Daftar Game</a>
+					<a href="/landing.html#promo">Info & Promo</a>
+				</div>
+				<div class="footer-column">
+					<h3>Bantuan</h3>
+					<a href="mailto:help@imtfpedia.com">Email</a>
+					<a href="/landing.html#bantuan">Dukungan pelanggan</a>
+					<a href="/landing.html#bantuan">Syarat & privasi</a>
+				</div>
+				<div class="footer-column">
+					<h3>Ikuti kami</h3>
+					<div class="social-links">
+						<a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+						<a href="#" aria-label="TikTok"><i class="bi bi-tiktok"></i></a>
+						<a href="#" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+					</div>
+				</div>
+			</div>
+			<div class="footer-bottom">
+				<div class="container">© 2026 IMTF Pedia. Semua hak dilindungi.</div>
+			</div>
+		</footer>
 
 		<script src="/formatRupiah.js"></script>
 		<script src="/auth.js"></script>
@@ -665,7 +694,7 @@
 				const order = document.getElementById("btnOrder");
 				const namaMetode = document.getElementById("namaMetode");
 				const params = new URLSearchParams(window.location.search);
-				const gameId = params.get("id"); // Mengambil angka "1" dari games.html?id=1
+				const gameId = params.get("id");
 
 				try {
 					const product = await fetch(`/api/games/${gameId}`);
@@ -697,8 +726,8 @@
               />
             </div>
             ${
-													butuhZone
-														? `
+							butuhZone
+								? `
             <div class="form-group">
               <label for="zoneId">Zone ID</label>
               <input
@@ -710,8 +739,8 @@
               />
             </div>
             `
-														: ""
-												}
+								: ""
+						}
             <button
               type="submit"
               id="cekAkun"
@@ -734,9 +763,6 @@
 
 						cekAkun(gameData[0], userIdVal, zoneIdVal);
 					});
-
-					// iki tak ganti seng dinamais (tambahan mas raja g)
-					const daftarProduk = document.getElementById("daftarProduk");
 
 					console.log("Data dari backend:", gameData);
 
@@ -804,7 +830,6 @@
 						indeksKategori++;
 					});
 
-					//iki pisan
 					const namaKategori = {
 						qris: "QRIS",
 						e_wallet: "E-Wallet",
