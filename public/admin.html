@@ -141,67 +141,125 @@
             </div>
         </section>
 
-        <section id="adminCatalogTab" class="tab-panel panel-card" hidden>
-            <div class="panel-card-header">
-                <div>
-                    <h2>Kelola Game &amp; Produk</h2>
-                    <p>Aktifkan/nonaktifkan game, tambah produk baru, atau ubah harga produk.</p>
+        <section id="adminCatalogTab" class="tab-panel catalog-stack" hidden>
+            <div id="adminCatalogAlert" class="auth-alert" hidden></div>
+
+            <div class="panel-card">
+                <div class="panel-card-header">
+                    <div>
+                        <h2>Tambah Game</h2>
+                    </div>
+                </div>
+                <form id="addGameForm" class="inline-form-grid" novalidate>
+                    <input type="text" id="gameNameInput" name="name" class="panel-input" placeholder="Nama Game" maxlength="100" required />
+                    <input type="text" id="gameSlugInput" name="slug" class="panel-input" placeholder="Slug URL" maxlength="100" />
+                    <input type="text" id="gamePublisherInput" name="publisher" class="panel-input" placeholder="Publisher" maxlength="100" />
+                    <input type="text" id="gameThumbnailInput" name="thumbnail_url" class="panel-input" placeholder="URL Gambar Thumbnail" maxlength="255" />
+                    <input type="text" id="gameCategoryInput" name="default_category" class="panel-input" placeholder="Kategori Awal (default: Diamonds)" maxlength="50" />
+                    <input type="text" id="gameCurrencyInput" name="currency_name" class="panel-input" placeholder="Mata Uang (default: Diamonds)" maxlength="50" />
+                    <input type="text" id="gameUserIdLabelInput" name="user_id_label" class="panel-input" placeholder="Label ID Akun" maxlength="50" />
+                    <input type="text" id="gameApiCodeInput" name="api_code" class="panel-input" placeholder="api_code" maxlength="200" />
+                    <select id="gameRequiresZoneSelect" name="requires_zone_id" class="panel-select">
+                        <option value="0">Zone ID: Tidak Perlu</option>
+                        <option value="1">Zone ID: Wajib Diisi</option>
+                    </select>
+                    <select id="gameActiveSelect" name="is_active" class="panel-select">
+                        <option value="1">Status: Aktif</option>
+                        <option value="0">Status: Nonaktif</option>
+                    </select>
+                    <button type="submit" id="addGameBtn" class="auth-submit-btn inline-form-span-2" style="margin-top: 0;">
+                        <i class="bi bi-plus-circle"></i> Tambah Game
+                    </button>
+                </form>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-card-header">
+                    <div>
+                        <h2>Daftar Game</h2>
+                    </div>
+                </div>
+                <div class="data-table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nama Game</th>
+                                <th>Publisher</th>
+                                <th>Slug</th>
+                                <th>Produk</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminGamesBody">
+                            <tr><td colspan="7" class="empty-table-state">Memuat daftar game...</td></tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
-            <div id="adminCatalogAlert" class="auth-alert" hidden></div>
-
-            <h3 style="margin: 12px 0 10px; font-size: 15px;">Daftar Game</h3>
-            <div class="data-table-wrap" style="margin-bottom: 24px;">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Nama Game</th>
-                            <th>Publisher</th>
-                            <th>Slug</th>
-                            <th>Produk</th>
-                            <th>Status</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="adminGamesBody">
-                        <tr><td colspan="7" class="empty-table-state">Memuat daftar game...</td></tr>
-                    </tbody>
-                </table>
+            <div class="panel-card">
+                <div class="panel-card-header">
+                    <div>
+                        <h2>Tambah Kategori Produk</h2>
+                    </div>
+                </div>
+                <form id="addCategoryForm" class="inline-form-grid" novalidate>
+                    <select id="catGameSelect" name="id_game" class="panel-select" aria-label="Pilih Game" required>
+                        <option value="">Pilih Game...</option>
+                    </select>
+                    <input type="text" id="catNameInput" name="name" class="panel-input" placeholder="Nama Kategori" aria-label="Nama Kategori Produk" maxlength="50" required />
+                    <input type="number" id="catSortOrderInput" name="sort_order" class="panel-input" placeholder="Urutan Tampil" aria-label="Urutan Tampil Kategori" min="0" step="1" />
+                    <button type="submit" id="addCategoryBtn" class="auth-submit-btn inline-form-full" style="margin-top: 0;">
+                        <i class="bi bi-plus-circle"></i> Tambah Kategori
+                    </button>
+                </form>
             </div>
 
-            <h3 style="margin: 0 0 10px; font-size: 15px;">Tambah Produk Baru</h3>
-            <form id="addProductForm" class="inline-form-grid">
-                <select id="prodCategorySelect" class="panel-select" required>
-                    <option value="">Pilih Game &amp; Kategori...</option>
-                </select>
-                <input type="text" id="prodSkuInput" class="panel-input" placeholder="SKU (mis. ML50)" required />
-                <input type="text" id="prodNameInput" class="panel-input" placeholder="Nama Produk (mis. 50 Diamonds)" required />
-                <input type="number" id="prodCostInput" class="panel-input" placeholder="Harga Modal (Rp)" min="0" required />
-                <input type="number" id="prodPriceInput" class="panel-input" placeholder="Harga Jual (Rp)" min="1" required />
-                <button type="submit" id="addProductBtn" class="auth-submit-btn" style="margin-top: 0;">
-                    <i class="bi bi-plus-circle"></i> Tambah Produk
-                </button>
-            </form>
+            <div class="panel-card">
+                <div class="panel-card-header">
+                    <div>
+                        <h2>Tambah Produk</h2>
+                    </div>
+                </div>
+                <form id="addProductForm" class="inline-form-grid">
+                    <select id="prodCategorySelect" class="panel-select" required>
+                        <option value="">Pilih Game &amp; Kategori...</option>
+                    </select>
+                    <input type="text" id="prodSkuInput" class="panel-input" placeholder="SKU (mis. ML50)" required />
+                    <input type="text" id="prodNameInput" class="panel-input" placeholder="Nama Produk (mis. 50 Diamonds)" required />
+                    <input type="number" id="prodCostInput" class="panel-input" placeholder="Harga Modal (Rp)" min="0" required />
+                    <input type="number" id="prodPriceInput" class="panel-input" placeholder="Harga Jual (Rp)" min="1" required />
+                    <button type="submit" id="addProductBtn" class="auth-submit-btn" style="margin-top: 0;">
+                        <i class="bi bi-plus-circle"></i> Tambah Produk
+                    </button>
+                </form>
+            </div>
 
-            <h3 style="margin: 16px 0 10px; font-size: 15px;">Daftar Produk</h3>
-            <div class="data-table-wrap">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>SKU</th>
-                            <th>Game / Kategori</th>
-                            <th>Nama Produk</th>
-                            <th>Harga Jual</th>
-                            <th>Status</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="adminProductsBody">
-                        <tr><td colspan="6" class="empty-table-state">Memuat daftar produk...</td></tr>
-                    </tbody>
-                </table>
+            <div class="panel-card">
+                <div class="panel-card-header">
+                    <div>
+                        <h2>Daftar Produk</h2>
+                    </div>
+                </div>
+                <div class="data-table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>SKU</th>
+                                <th>Game / Kategori</th>
+                                <th>Nama Produk</th>
+                                <th>Harga Jual</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminProductsBody">
+                            <tr><td colspan="6" class="empty-table-state">Memuat daftar produk...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
@@ -250,6 +308,8 @@
     <script>
         let currentAdmin = null;
         const STATUS_LIST = ['pending', 'paid', 'processing', 'success', 'failed', 'expired', 'refunded'];
+        // Endpoint Kategori
+        const ADD_CATEGORY_ENDPOINT = '/admin/categories';
 
         function showAlert(el, type, msg) {
             el.hidden = false;
@@ -335,8 +395,10 @@
                 tdStatus.appendChild(badge);
 
                 const tdEdit = document.createElement('td');
-                tdEdit.style.display = 'flex';
-                tdEdit.style.gap = '6px';
+                const editWrap = document.createElement('div');
+                editWrap.style.display = 'flex';
+                editWrap.style.gap = '6px';
+                editWrap.style.alignItems = 'center';
                 const select = document.createElement('select');
                 select.className = 'status-select';
                 STATUS_LIST.forEach((optVal) => {
@@ -368,7 +430,8 @@
                         saveBtn.disabled = false;
                     }
                 });
-                tdEdit.append(select, saveBtn);
+                editWrap.append(select, saveBtn);
+                tdEdit.appendChild(editWrap);
 
                 tr.append(tdInv, tdCust, tdGame, tdTarget, tdTotal, tdStatus, tdEdit);
                 body.appendChild(tr);
@@ -379,6 +442,8 @@
             const gamesBody = document.getElementById('adminGamesBody');
             const productsBody = document.getElementById('adminProductsBody');
             const catSelect = document.getElementById('prodCategorySelect');
+            //iki anyar const
+            const catGameSelect = document.getElementById('catGameSelect');
             const alertEl = document.getElementById('adminCatalogAlert');
 
             const [gamesRes, productsRes] = await Promise.all([
@@ -397,9 +462,20 @@
             const games = gamesData?.[0]?.payload || [];
             const products = productsData?.[0]?.payload || [];
 
+            //iki pisan
             catSelect.innerHTML = '<option value="">Pilih Game & Kategori...</option>';
+            if (catGameSelect) {
+                catGameSelect.innerHTML = '<option value="">Pilih Game...</option>';
+            }
             gamesBody.innerHTML = '';
             games.forEach((game) => {
+                if (catGameSelect) {
+                    const gameOpt = document.createElement('option');
+                    gameOpt.value = game.id_game;
+                    gameOpt.textContent = game.name;
+                    catGameSelect.appendChild(gameOpt);
+                }
+
                 (game.categories || []).forEach((cat) => {
                     const opt = document.createElement('option');
                     opt.value = cat.id_category;
@@ -480,8 +556,10 @@
                 tdStatus.appendChild(badge);
 
                 const tdAct = document.createElement('td');
-                tdAct.style.display = 'flex';
-                tdAct.style.gap = '6px';
+                const actWrap = document.createElement('div');
+                actWrap.style.display = 'flex';
+                actWrap.style.gap = '6px';
+                actWrap.style.alignItems = 'center';
 
                 const savePriceBtn = document.createElement('button');
                 savePriceBtn.type = 'button';
@@ -517,7 +595,8 @@
                     toggleBtn.disabled = false;
                 });
 
-                tdAct.append(savePriceBtn, toggleBtn);
+                actWrap.append(savePriceBtn, toggleBtn);
+                tdAct.appendChild(actWrap);
                 tr.append(tdSku, tdGameCat, tdName, tdPrice, tdStatus, tdAct);
                 productsBody.appendChild(tr);
             });
@@ -600,6 +679,165 @@
         document.getElementById('logoutBtn').addEventListener('click', handleLogout);
         document.getElementById('trxFilterBtn').addEventListener('click', loadTransactions);
         document.getElementById('refreshUsersBtn').addEventListener('click', loadUsers);
+
+        document.getElementById('addGameForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const alertEl = document.getElementById('adminCatalogAlert');
+            const btn = document.getElementById('addGameBtn');
+            const nameInput = document.getElementById('gameNameInput');
+
+            const cleanName = nameInput.value.trim();
+            if (!cleanName) {
+                showAlert(alertEl, 'error', 'Nama game wajib diisi.');
+                nameInput.focus();
+                return;
+            }
+
+            const rawSlug = document.getElementById('gameSlugInput').value.trim();
+            const rawPublisher = document.getElementById('gamePublisherInput').value.trim();
+            const rawThumbnail = document.getElementById('gameThumbnailInput').value.trim();
+            const rawDefaultCategory = document.getElementById('gameCategoryInput').value.trim();
+            const rawCurrency = document.getElementById('gameCurrencyInput').value.trim();
+            const rawUserIdLabel = document.getElementById('gameUserIdLabelInput').value.trim();
+            const rawApiCode = document.getElementById('gameApiCodeInput').value.trim();
+            const requiresZoneVal = Number(document.getElementById('gameRequiresZoneSelect').value) === 1 ? 1 : 0;
+            const isActiveVal = Number(document.getElementById('gameActiveSelect').value) === 0 ? 0 : 1;
+
+            const candidateSlug = rawSlug
+                ? rawSlug.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '')
+                : cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+            if (!candidateSlug) {
+                showAlert(alertEl, 'error', 'Slug game tidak valid. Gunakan huruf atau angka pada nama/slug game.');
+                return;
+            }
+
+            const payload = {
+                name: cleanName,
+                publisher: rawPublisher || null,
+                currency_name: rawCurrency || 'Diamonds',
+                user_id_label: rawUserIdLabel || 'User ID',
+                requires_zone_id: requiresZoneVal,
+                thumbnail_url: rawThumbnail || null,
+                api_code: rawApiCode || null,
+                is_active: isActiveVal,
+                default_category: rawDefaultCategory || 'Diamonds',
+            };
+            if (rawSlug) {
+                payload.slug = rawSlug;
+            }
+
+            alertEl.hidden = true;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Menyimpan...';
+
+            try {
+                const res = await authFetch('/admin/games', {
+                    method: 'POST',
+                    body: JSON.stringify(payload),
+                });
+                const data = await res.json().catch(() => null);
+
+                if (!res.ok) {
+                    showAlert(alertEl, 'error', data?.[0]?.message || `Gagal menambahkan game (HTTP ${res.status}).`);
+                    return;
+                }
+
+                form.reset();
+                showAlert(alertEl, 'success', data?.[0]?.message || 'Game berhasil ditambahkan.');
+                await Promise.all([loadCatalog(), loadStats()]);
+            } catch (err) {
+                showAlert(alertEl, 'error', err?.message || 'Tidak dapat terhubung ke server. Coba lagi.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-plus-circle"></i> Tambah Game';
+            }
+        });
+
+        //iki anyar
+        document.getElementById('addCategoryForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const alertEl = document.getElementById('adminCatalogAlert');
+            const btn = document.getElementById('addCategoryBtn');
+            const gameSelect = document.getElementById('catGameSelect');
+            const nameInput = document.getElementById('catNameInput');
+            const sortInput = document.getElementById('catSortOrderInput');
+
+            const gameId = Number(gameSelect.value);
+            if (!Number.isInteger(gameId) || gameId <= 0) {
+                showAlert(alertEl, 'error', 'Silakan pilih game terlebih dahulu.');
+                gameSelect.focus();
+                return;
+            }
+
+            const cleanName = nameInput.value.trim();
+            if (!cleanName) {
+                showAlert(alertEl, 'error', 'Nama kategori produk wajib diisi.');
+                nameInput.focus();
+                return;
+            }
+            if (cleanName.length > 50) {
+                showAlert(alertEl, 'error', 'Nama kategori maksimal 50 karakter.');
+                nameInput.focus();
+                return;
+            }
+
+            const rawSort = sortInput.value.trim();
+            let sortOrder = 1;
+            if (rawSort !== '') {
+                const parsedSort = Number(rawSort);
+                if (!Number.isInteger(parsedSort) || parsedSort < 0) {
+                    showAlert(alertEl, 'error', 'Urutan tampil harus berupa bilangan bulat (minimal 0).');
+                    sortInput.focus();
+                    return;
+                }
+                sortOrder = parsedSort;
+            }
+
+            const payload = {
+                id_game: gameId,
+                name: cleanName,
+                sort_order: sortOrder,
+            };
+
+            alertEl.hidden = true;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Menyimpan...';
+
+            try {
+                const res = await authFetch(ADD_CATEGORY_ENDPOINT, {
+                    method: 'POST',
+                    body: JSON.stringify(payload),
+                });
+
+                let data = null;
+                try {
+                    data = await res.json();
+                } catch {
+                    data = null;
+                }
+
+                if (!res.ok) {
+                    const backendMsg = data?.[0]?.message || data?.message || data?.error;
+                    const fallbackMsg = res.status === 404
+                        ? `Endpoint ${ADD_CATEGORY_ENDPOINT} belum tersedia di server (HTTP 404).`
+                        : `Gagal menambahkan kategori produk (HTTP ${res.status}).`;
+                    showAlert(alertEl, 'error', backendMsg || fallbackMsg);
+                    return;
+                }
+
+                form.reset();
+                showAlert(alertEl, 'success', data?.[0]?.message || 'Kategori produk berhasil ditambahkan.');
+                await loadCatalog();
+            } catch (err) {
+                showAlert(alertEl, 'error', err?.message || 'Tidak dapat terhubung ke server. Coba lagi.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-plus-circle"></i> Tambah Kategori';
+            }
+        });
 
         document.getElementById('addProductForm').addEventListener('submit', async (event) => {
             event.preventDefault();
