@@ -549,7 +549,6 @@ select {
 
 .section-heading h2 {
   margin: 7px 0 5px;
-  color: var(--dark-text);
   font-size: clamp(24px, 3vw, 31px);
   font-weight: 800;
   letter-spacing: -0.7px;
@@ -2162,6 +2161,16 @@ select {
   display: none;
 }
 
+.catalog-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.catalog-stack .inline-form-grid {
+  margin-bottom: 0;
+}
+
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2203,6 +2212,23 @@ select {
   border: 1px solid var(--dark-line);
   background: var(--graphite);
   color: var(--dark-text);
+}
+
+.panel-card-narrow {
+  width: min(100%, 540px);
+  margin-inline: auto;
+  padding: 28px;
+}
+
+.panel-card-narrow .panel-card-header {
+  justify-content: center;
+  text-align: center;
+}
+
+.panel-card-narrow .auth-form {
+  width: 100%;
+  margin-top: 12px;
+  margin-inline: auto;
 }
 
 .panel-card-header {
@@ -2281,9 +2307,7 @@ select {
   border-bottom: 0;
 }
 
-.data-table tbody tr:hover {
-  background: rgba(217, 56, 72, 0.06);
-}
+
 
 .status-select {
   min-height: 34px;
@@ -2354,6 +2378,14 @@ select {
   border-radius: 14px;
   border: 1px solid var(--dark-line);
   background: var(--obsidian);
+}
+
+.inline-form-span-2 {
+  grid-column: span 2;
+}
+
+.inline-form-full {
+  grid-column: 1 / -1;
 }
 
 .empty-table-state {
@@ -2655,6 +2687,9 @@ select {
   .stat-grid,
   .inline-form-grid {
     grid-template-columns: 1fr;
+  }
+  .inline-form-span-2 {
+    grid-column: auto;
   }
 }
 
