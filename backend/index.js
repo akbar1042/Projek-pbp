@@ -11,7 +11,7 @@ const paymentMethodRouter = require('./router/paymentMethod');
 const midtransRouter = require('./router/midtrans');
 const usersRouter = require('./router/user');
 const adminRouter = require('./router/admin');
-
+const landingRouter = require('./router/landing');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -43,6 +43,7 @@ app.use('/api/paymentMethod', paymentMethodRouter);
 app.use('/api/midtrans', midtransRouter);
 app.use('/api/users', usersRouter);
 app.use('/api/admin', adminRouter);
+app.use('/api/landing', landingRouter);
 
 app.listen(PORT, () => {
     console.log(`Server berjalan di http://localhost:${PORT}`);

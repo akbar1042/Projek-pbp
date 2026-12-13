@@ -19,8 +19,8 @@ CREATE TABLE `games` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 INSERT INTO `games` (`id_game`, `name`, `slug`, `publisher`, `description`, `currency_name`, `user_id_label`, `requires_zone_id`, `thumbnail_url`, `banner_url`, `is_active`, `created_at`, `updated_at`, `api_code`) VALUES
-(1, 'Mobile Legends: Bang Bang', 'mobile-legends', 'Moonton', NULL, 'Diamonds', 'User ID', 1, 'https://cdn1.codashop.com/S/content/mobile/images/product-tiles/MLBB-2025-tiles-178x178.jpg', NULL, 1, '2026-11-20 15:32:29', '2026-11-26 20:54:35', 'ml'),
-(2, 'Free Fire', 'free-fire', 'Garena', NULL, 'Diamonds', 'Player ID', 0, 'https://cdn1.codashop.com/S/content/mobile/images/product-tiles/Free_Fire_Lapak_178x178.png', NULL, 1, '2026-11-20 15:32:29', '2026-11-26 20:54:51', 'ff');
+(1, 'Mobile Legends: Bang Bang', 'mobile-legends', 'Moonton', NULL, 'Diamonds', 'User ID', 1, 'https://cdn1.codashop.com/S/content/mobile/images/product-tiles/MLBB-2025-tiles-178x178.jpg', 'https://res.cloudinary.com/h2lxhoji/image/upload/f_auto,q_auto/WhatsApp_Image_2026-12-13_at_03.23.02_1', 1, '2026-11-20 15:32:29', '2026-11-26 20:54:35', 'ml'),
+(2, 'Free Fire', 'free-fire', 'Garena', NULL, 'Diamonds', 'Player ID', 0, 'https://cdn1.codashop.com/S/content/mobile/images/product-tiles/Free_Fire_Lapak_178x178.png', 'https://res.cloudinary.com/h2lxhoji/image/upload/f_auto,q_auto/WhatsApp_Image_2026-12-13_at_03.23.02_2', 1, '2026-11-20 15:32:29', '2026-11-26 20:54:51', 'ff');
 
 CREATE TABLE `payments` (
   `id_payment` bigint(20) NOT NULL,
@@ -126,6 +126,7 @@ CREATE TABLE `promos` (
   `id_promo` int(11) NOT NULL,
   `id_game` int(11) DEFAULT NULL,
   `code` varchar(30) NOT NULL,
+  `banner_url` varchar(500) DEFAULT NULL,
   `description` varchar(255) DEFAULT NULL,
   `discount_type` enum('percent','fixed') NOT NULL,
   `discount_value` decimal(12,2) NOT NULL,
@@ -136,11 +137,11 @@ CREATE TABLE `promos` (
   `start_at` datetime NOT NULL,
   `end_at` datetime NOT NULL,
   `is_active` tinyint(1) NOT NULL DEFAULT 1
-) ;
+);
 
-INSERT INTO `promos` (`id_promo`, `id_game`, `code`, `description`, `discount_type`, `discount_value`, `max_discount`, `min_purchase`, `quota`, `used_count`, `start_at`, `end_at`, `is_active`) VALUES
-(1, NULL, 'HEMAT10', 'Diskon 10% semua game, maks. Rp10.000', 'percent', 10.00, 10000.00, 50000.00, 1000, 0, '2026-11-01 00:00:00', '2026-12-31 23:59:59', 1),
-(2, 1, 'MLBB5K', 'Potongan Rp5.000 khusus Mobile Legends', 'fixed', 5000.00, NULL, 80000.00, 500, 0, '2026-11-01 00:00:00', '2026-12-31 23:59:59', 1);
+INSERT INTO `promos` (`id_promo`, `id_game`, `code`, `banner_url`, `description`, `discount_type`, `discount_value`, `max_discount`, `min_purchase`, `quota`, `used_count`, `start_at`, `end_at`, `is_active`) VALUES
+(1, NULL, 'HEMAT10', 'https://res.cloudinary.com/h2lxhoji/image/upload/f_auto,q_auto/WhatsApp_Image_2026-12-13_at_03.23.02', 'Diskon 10% semua game, maks. Rp10.000', 'percent', 10.00, 10000.00, 50000.00, 1000, 0, '2026-11-01 00:00:00', '2026-12-31 23:59:59', 1),
+(2, 1, 'MLBB5K', 'https://res.cloudinary.com/h2lxhoji/image/upload/f_auto,q_auto/WhatsApp_Image_2026-12-13_at_03.23.01', 'Potongan Rp5.000 khusus Mobile Legends', 'fixed', 5000.00, NULL, 80000.00, 500, 0, '2026-11-01 00:00:00', '2026-12-31 23:59:59', 1);
 
 CREATE TABLE `transactions` (
   `id_transaction` bigint(20) NOT NULL,

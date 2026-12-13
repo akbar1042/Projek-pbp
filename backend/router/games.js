@@ -63,6 +63,72 @@ router.get('/cek-akun', async (req, res) => {
     }
 });
 
+router.get('/cek-promo', async (req, res) => {
+    try {
+        const { code, gameId, subtotal } = req.query;
+        const cleanCode = code !== undefined && code !== null ? String(code).trim() : '';
+
+        if (!cleanCode) {
+            return response(400, null, 'Kode promo wajib diisi', res);
+        }
+
+        const [promoRows] = await db.execute(
+            `SELECT id_promo, id_game, code, description, discount_type, discount_value, max_discount, min_purchase, quota, used_count
+            FROM promos
+            WHERE code = ? AND is_active = 1 AND NOW() BETWEEN start_at AND end_at
+            LIMIT 1`,
+            [cleanCode]
+        );
+
+        if (promoRows.length === 0) {
+            return response(404, null, 'Kode promo tidak ditemukan atau sudah tidak berlaku', res);
+        }
+
+        const promo = promoRows[0];
+
+        if (promo.id_game !== null && gameId && Number(promo.id_game) !== Number(gameId)) {
+            return response(400, null, 'Promo tidak berlaku untuk game ini', res);
+        }
+
+        if (promo.quota !== null && Number(promo.used_count) >= Number(promo.quota)) {
+            return response(400, null, 'Kuota promo sudah habis', res);
+        }
+
+        const parsedSubtotal = subtotal !== undefined && subtotal !== '' ? Number(subtotal) : null;
+        if (parsedSubtotal !== null && Number.isFinite(parsedSubtotal) && parsedSubtotal < Number(promo.min_purchase)) {
+            return response(400, null, 'Total belanja belum memenuhi minimal pembelian promo', res);
+        }
+
+        let discountAmount = 0;
+        if (parsedSubtotal !== null && Number.isFinite(parsedSubtotal) && parsedSubtotal > 0) {
+            if (promo.discount_type === 'percent') {
+                let rawDiscount = parsedSubtotal * (Number(promo.discount_value) / 100);
+                if (promo.max_discount !== null) {
+                    rawDiscount = Math.min(rawDiscount, Number(promo.max_discount));
+                }
+                discountAmount = Number(Math.min(rawDiscount, parsedSubtotal).toFixed(2));
+            } else {
+                discountAmount = Number(Math.min(Number(promo.discount_value), parsedSubtotal).toFixed(2));
+            }
+        }
+
+        return response(200, {
+            id_promo: promo.id_promo,
+            id_game: promo.id_game,
+            code: promo.code,
+            description: promo.description,
+            discount_type: promo.discount_type,
+            discount_value: Number(promo.discount_value),
+            max_discount: promo.max_discount !== null ? Number(promo.max_discount) : null,
+            min_purchase: Number(promo.min_purchase),
+            discount_amount: discountAmount,
+        }, 'Promo valid', res);
+    } catch (err) {
+        console.error('Cek promo error:', err.message);
+        return response(500, null, err.message, res);
+    }
+});
+
 router.get('/:id', async (req, res) => {
     try {
         const { id } = req.params;
