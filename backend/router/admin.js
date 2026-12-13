@@ -194,7 +194,7 @@ router.post('/games', checkOrigin, async (req, res) => {
             default_category = 'Diamonds',
         } = req.body || {};
 
-        if (typeof name !== 'string' || !name.trim()) {
+        if (typeof name !== 'string' || !name || name === '') {
             return response(400, null, "Nama game wajib diisi", res);
         }
 
@@ -268,9 +268,9 @@ router.patch('/games/:id', checkOrigin, async (req, res) => {
         ];
         const updates = [];
         const params = [];
-
+        
         for (const field of allowedFields) {
-            if (Object.prototype.hasOwnProperty.call(req.body || {}, field)) {
+            if (Object.hasOwn(req.body || {}, field)) {
                 if (field === 'requires_zone_id' || field === 'is_active') {
                     updates.push(`${field} = ?`);
                     params.push(Number(req.body[field]) ? 1 : 0);
@@ -290,17 +290,17 @@ router.patch('/games/:id', checkOrigin, async (req, res) => {
         if (updates.length === 0) {
             return response(400, null, "Tidak ada data yang diperbarui", res);
         }
-
+        
         params.push(gameId);
         const [result] = await db.execute(
             `UPDATE games SET ${updates.join(', ')} WHERE id_game = ?`,
             params
         );
-
+        
         if (result.affectedRows === 0) {
             return response(404, null, "Game tidak ditemukan", res);
         }
-
+        
         return response(200, { id_game: gameId }, "Data game diperbarui", res);
     } catch (error) {
         console.error("Admin update game error:", error.message);
@@ -308,13 +308,37 @@ router.patch('/games/:id', checkOrigin, async (req, res) => {
     }
 });
 
+// HAPUS GAME
+router.delete('/games/:id', checkOrigin, async(req,res)=>{
+    try {
+        const gameId = Number(req.params.id);
+        if (!gameId || !Number.isFinite(gameId) || !Number.isInteger(gameId) || gameId <= 0) {
+            return response(400, null, 'Invalid ID Game', res);
+        }
+        const [result] = await db.execute(
+            'DELETE FROM games WHERE id_game = ?',
+            [gameId]
+        );
+        if (result.affectedRows === 0) {
+            return response(404, null, 'Games tidak ditemukan', res);
+        }
+        return response(200, null, 'Game berhasil dihapus', res);
+    } catch (error) {
+        if (error.code === 'ER_ROW_IS_REFERENCED_2') {
+            return response(409, null, "Gagal menghapus game karna terdapat foreign key di tabel lain", res);
+        }
+        console.error("Admin delete game error:", error.message);
+        return response(500, null, "Gagal menghapus game", res);
+    }
+})
+
 // DAFTAR PRODUK
 router.get('/products', async (req, res) => {
     try {
         const { id_game } = req.query;
         const conditions = [];
         const params = [];
-
+        
         if (id_game !== undefined && String(id_game).trim() !== '') {
             const parsedGameId = Number(id_game);
             if (!Number.isInteger(parsedGameId) || parsedGameId <= 0) {
@@ -323,25 +347,25 @@ router.get('/products', async (req, res) => {
             conditions.push('g.id_game = ?');
             params.push(parsedGameId);
         }
-
+        
         const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-
+        
         const [rows] = await db.execute(
             `SELECT
-                p.id_product,
-                p.id_category,
-                p.sku_code,
-                p.name,
-                p.base_amount,
-                p.bonus_amount,
-                p.cost_price,
-                p.price,
-                p.image_url,
-                p.is_active,
-                p.sort_order,
-                pc.name AS category_name,
-                g.id_game,
-                g.name AS game_name
+            p.id_product,
+            p.id_category,
+            p.sku_code,
+            p.name,
+            p.base_amount,
+            p.bonus_amount,
+            p.cost_price,
+            p.price,
+            p.image_url,
+            p.is_active,
+            p.sort_order,
+            pc.name AS category_name,
+            g.id_game,
+            g.name AS game_name
             FROM products p
             INNER JOIN product_categories pc ON p.id_category = pc.id_category
             INNER JOIN games g ON pc.id_game = g.id_game
@@ -349,7 +373,7 @@ router.get('/products', async (req, res) => {
             ORDER BY g.id_game ASC, pc.sort_order ASC, p.sort_order ASC, p.id_product ASC`,
             params
         );
-
+        
         return response(200, rows, "Daftar produk", res);
     } catch (error) {
         console.error("Admin get products error:", error.message);
@@ -376,7 +400,7 @@ router.post('/products', checkOrigin, async (req, res) => {
         const catId = Number(id_category);
         const parsedCost = Number(cost_price);
         const parsedPrice = Number(price);
-
+        
         if (!Number.isInteger(catId) || catId <= 0) {
             return response(400, null, "Kategori produk wajib dipilih", res);
         }
@@ -389,7 +413,7 @@ router.post('/products', checkOrigin, async (req, res) => {
         if (!Number.isFinite(parsedCost) || parsedCost < 0 || !Number.isFinite(parsedPrice) || parsedPrice <= 0) {
             return response(400, null, "Harga modal dan harga jual harus angka yang valid", res);
         }
-
+        
         const [catRows] = await db.execute(
             'SELECT id_category FROM product_categories WHERE id_category = ? LIMIT 1',
             [catId]
@@ -397,21 +421,21 @@ router.post('/products', checkOrigin, async (req, res) => {
         if (catRows.length === 0) {
             return response(404, null, "Kategori tidak ditemukan", res);
         }
-
+        
         const [result] = await db.execute(
             `INSERT INTO products (
                 id_category, sku_code, name, base_amount, bonus_amount,
                 cost_price, price, image_url, is_active, sort_order
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [
-                catId,
-                sku_code.trim().toUpperCase().slice(0, 50),
-                name.trim().slice(0, 100),
-                Math.max(0, parseInt(base_amount, 10) || 0),
-                Math.max(0, parseInt(bonus_amount, 10) || 0),
-                parsedCost,
-                parsedPrice,
-                image_url ? String(image_url).trim().slice(0, 255) : null,
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                [
+                    catId,
+                    sku_code.trim().toUpperCase().slice(0, 50),
+                    name.trim().slice(0, 100),
+                    Math.max(0, parseInt(base_amount, 10) || 0),
+                    Math.max(0, parseInt(bonus_amount, 10) || 0),
+                    parsedCost,
+                    parsedPrice,
+                    image_url ? String(image_url).trim().slice(0, 255) : null,
                 Number(is_active) === 0 ? 0 : 1,
                 parseInt(sort_order, 10) || 0,
             ]
@@ -434,18 +458,18 @@ router.patch('/products/:id', checkOrigin, async (req, res) => {
         if (!Number.isInteger(productId) || productId <= 0) {
             return response(400, null, "ID produk tidak valid", res);
         }
-
+        
         const updates = [];
         const params = [];
         const body = req.body || {};
-
-        if (Object.prototype.hasOwnProperty.call(body, 'name')) {
+        
+        if (Object.hasOwn(body, 'name')) {
             const cleanName = String(body.name || '').trim();
             if (!cleanName) return response(400, null, "Nama produk tidak boleh kosong", res);
             updates.push('name = ?');
             params.push(cleanName.slice(0, 100));
         }
-        if (Object.prototype.hasOwnProperty.call(body, 'price')) {
+        if (Object.hasOwn(body, 'price')) {
             const parsedPrice = Number(body.price);
             if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
                 return response(400, null, "Harga jual tidak valid", res);
@@ -453,7 +477,7 @@ router.patch('/products/:id', checkOrigin, async (req, res) => {
             updates.push('price = ?');
             params.push(parsedPrice);
         }
-        if (Object.prototype.hasOwnProperty.call(body, 'cost_price')) {
+        if (Object.hasOwn(body, 'cost_price')) {
             const parsedCost = Number(body.cost_price);
             if (!Number.isFinite(parsedCost) || parsedCost < 0) {
                 return response(400, null, "Harga modal tidak valid", res);
@@ -461,24 +485,24 @@ router.patch('/products/:id', checkOrigin, async (req, res) => {
             updates.push('cost_price = ?');
             params.push(parsedCost);
         }
-        if (Object.prototype.hasOwnProperty.call(body, 'base_amount')) {
+        if (Object.hasOwn(body, 'base_amount')) {
             updates.push('base_amount = ?');
             params.push(Math.max(0, parseInt(body.base_amount, 10) || 0));
         }
-        if (Object.prototype.hasOwnProperty.call(body, 'bonus_amount')) {
+        if (Object.hasOwn(body, 'bonus_amount')) {
             updates.push('bonus_amount = ?');
             params.push(Math.max(0, parseInt(body.bonus_amount, 10) || 0));
         }
-        if (Object.prototype.hasOwnProperty.call(body, 'image_url')) {
+        if (Object.hasOwn(body, 'image_url')) {
             const url = body.image_url ? String(body.image_url).trim().slice(0, 255) : null;
             updates.push('image_url = ?');
             params.push(url);
         }
-        if (Object.prototype.hasOwnProperty.call(body, 'sort_order')) {
+        if (Object.hasOwn(body, 'sort_order')) {
             updates.push('sort_order = ?');
             params.push(parseInt(body.sort_order, 10) || 0);
         }
-        if (Object.prototype.hasOwnProperty.call(body, 'is_active')) {
+        if (Object.hasOwn(body, 'is_active')) {
             updates.push('is_active = ?');
             params.push(Number(body.is_active) ? 1 : 0);
         }
@@ -492,17 +516,41 @@ router.patch('/products/:id', checkOrigin, async (req, res) => {
             `UPDATE products SET ${updates.join(', ')} WHERE id_product = ?`,
             params
         );
-
+        
         if (result.affectedRows === 0) {
             return response(404, null, "Produk tidak ditemukan", res);
         }
-
+        
         return response(200, { id_product: productId }, "Produk berhasil diperbarui", res);
     } catch (error) {
         console.error("Admin update product error:", error.message);
         return response(500, null, "Gagal memperbarui produk", res);
     }
 });
+
+// HAPUS PRODUK
+router.delete('/products/:id', checkOrigin, async(req,res)=>{
+    try {
+        const productId = Number(req.params.id)
+        if (!productId || !Number.isFinite(productId) || !Number.isInteger(productId) || productId <= 0) {
+            return response(400, null, 'Invalid ID produk', res);
+        }
+        const [result] = await db.execute(
+            'DELETE FROM products WHERE id_product = ?',
+            [productId]
+        );
+        if (result.affectedRows === 0) {
+            return response(404, null, 'Produk tidak ditemukan', res);
+        }
+        return response(200, null, 'Produk berhasil dihapus', res);
+    } catch (error) {
+        if (error.code === 'ER_ROW_IS_REFERENCED_2') {
+            return response(409, null, "Gagal menghapus produk karna terdapat foreign key di tabel lain", res);
+        }
+        console.error("Admin delete produk error:", error.message);
+        return response(500, null, "Gagal menghapus produk", res);
+    }
+})
 
 // DAFTAR PENGGUNA
 router.get('/users', async (req, res) => {
@@ -539,33 +587,528 @@ router.patch('/users/:id/role', checkOrigin, async (req, res) => {
     try {
         const targetId = Number(req.params.id);
         const { role } = req.body || {};
-
+        
         if (!Number.isInteger(targetId) || targetId <= 0) {
             return response(400, null, "ID pengguna tidak valid", res);
         }
-
+        
         if (!role || !VALID_ROLES.includes(String(role))) {
             return response(400, null, "Role tidak valid", res);
         }
-
+        
         if (targetId === Number(req.user.id_user) && role !== 'admin') {
             return response(400, null, "Tidak dapat menurunkan role akun sendiri", res);
         }
-
+        
         const [result] = await db.execute(
             'UPDATE users SET role = ? WHERE id_user = ?',
             [String(role), targetId]
         );
-
+        
         if (result.affectedRows === 0) {
             return response(404, null, "Pengguna tidak ditemukan", res);
         }
-
+        
         return response(200, { id_user: targetId, role: String(role) }, "Role pengguna diperbarui", res);
     } catch (error) {
         console.error("Admin update user role error:", error.message);
         return response(500, null, "Gagal memperbarui role pengguna", res);
     }
 });
+
+// HAPUS USER
+router.delete('/users/:id', checkOrigin, async(req,res)=>{
+    try {
+        const userId = Number(req.params.id);
+
+        if (!Number.isInteger(userId) || userId <= 0) {
+            return response(400, null, "ID pengguna tidak valid", res);
+        }
+        
+        if (userId === Number(req.user.id_user)) {
+            return response(400, null, 'Tidak boleh menghapus akun admin', res);
+        }
+
+        const [result] = await db.execute(
+            'DELETE FROM users WHERE id_user = ?',
+            [userId]
+        );
+
+        if (result.affectedRows === 0) {
+            return response(404, null, 'User tidak ditemukan', res);
+        }
+        
+        return response(200, null, 'User berhasil dihapus', res);
+    } catch (error) {
+        if (error.code === 'ER_ROW_IS_REFERENCED_2') {
+            return response(409, null, "Gagal menghapus user karna terdapat foreign key di tabel lain", res);
+        }
+        console.error("Admin delete user error:", error.message);
+        return response(500, null, "Gagal menghapus user", res);
+    }
+});
+
+// DAFTAR PROMO
+router.get('/promos', async(req, res)=>{
+    try {
+        const { id_game } = req.query;
+        const conditions = [];
+        const params = [];
+
+        if (id_game !== undefined && String(id_game).trim() !== '') {
+            const parsedGameId = Number(id_game);
+            if (!Number.isInteger(parsedGameId) || parsedGameId <= 0) {
+                return response(400, null, "Filter id_game tidak valid", res);
+            }
+            conditions.push('g.id_game = ?');
+            params.push(parsedGameId);
+        }
+        
+        const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+        
+        const [rows] = await db.execute(
+            `SELECT
+                p.id_promo,
+                p.code,
+                p.description,
+                p.discount_type,
+                p.discount_value,
+                p.max_discount,
+                p.min_purchase,
+                p.quota,
+                p.used_count,
+                p.start_at,
+                p.end_at,
+                p.is_active,
+                g.id_game,
+                g.name AS game_name
+            FROM promos p
+            LEFT OUTER JOIN games g ON p.id_game = g.id_game
+            ${whereClause}
+            ORDER BY g.id_game ASC, p.used_count DESC, p.is_active DESC`,
+            params
+        );
+
+        return response(200, rows, "Daftar promo", res);
+    } catch (error) {
+        console.error("Admin get promos error:", error.message);
+        return response(500, null, "Gagal memuat daftar promo", res);
+    }    
+})
+
+// UPDATE PROMO
+router.post('/promos', checkOrigin, async(req,res)=>{
+    try {
+        const {
+            id_game = null,
+            code,
+            description = null,
+            discount_type,
+            discount_value,
+            max_discount = null,
+            min_purchase = 0.00,
+            quota = null,
+            used_count = 0,
+            start_at,
+            end_at,
+            is_active = 1
+        } = req.body || {};
+
+        const gameId = id_game !== null ? Number(id_game) : null;
+        const parsedMax = max_discount !== null ? Number(max_discount) : null;
+        const parsedValue = Number(discount_value);
+        const parsedQuota = quota === 0 ? Number(quota) : quota !== null ? Number(quota) : null;
+        const parsedStart = new Date(start_at);
+        const parsedEnd = new Date(end_at);
+        
+        // Validasi apakah string ISO-nya valid
+        if (Number.isNaN(parsedStart.getTime()) || Number.isNaN(parsedEnd.getTime())) {
+            return response(400, null, "Format tanggal tidak valid!", res);
+        }
+
+        if(parsedEnd <= parsedStart){
+            return response(400, null, "Tgl berakhir harus diatas tgl mulai", res);
+        }
+
+        if (typeof code !== 'string' || !code.trim()) {
+            return response(400, null, "Kode promo wajib diisi", res);
+        }
+        if (discount_type !== 'fixed' && discount_type !== 'percent') {
+            return response(400, null, "Tipe diskon hanya fixed atau percent", res);
+        }
+        if (parsedQuota !== null) {
+            if (!Number.isFinite(parsedQuota) || parsedQuota < 0 || !Number.isFinite(parsedQuota) || parsedQuota <= 0) {
+                return response(400, null, "Kuota harus angka yang valid", res);
+            }
+        }
+        if(gameId !== null){
+            if (!Number.isInteger(gameId) || gameId <= 0) {
+                return response(400, null, "ID Game invalid", res);
+            }
+        }
+        if (!Number.isFinite(parsedValue) || parsedValue < 0 || !Number.isFinite(parsedValue) || parsedValue <= 0) {
+            return response(400, null, "Nilai diskon harus angka yang valid", res);
+        }
+        if(parsedMax !== null){
+            if (!Number.isFinite(parsedMax) || parsedMax < 0 || !Number.isFinite(parsedMax) || parsedMax <= 0) {
+                return response(400, null, "Maks diskon harus angka yang valid", res);
+            }
+        }
+        if (discount_type === 'percent' && parsedValue > 100) {
+            return response(400, null, "Persentase diskon tidak boleh diatas 100", res);
+        }
+
+        let gameRows = [];
+        if (gameId !== null) {
+            [gameRows] = await db.execute(
+                'SELECT id_game FROM games WHERE id_game = ? LIMIT 1',
+                [gameId]
+            );
+        }
+        if(gameId !== null && gameRows.length === 0){
+            return response(400, null, "Game tidak ditemukan. Periksa id game dengan benar!", res);
+        }
+
+        const [result] = await db.execute(
+            `INSERT INTO promos (
+                id_game, code, description, discount_type, discount_value,
+                max_discount, min_purchase, quota, used_count, start_at, end_at, is_active
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ? ,?, ?)`,
+             [
+                gameId,
+                code.trim().toUpperCase().slice(0, 30),
+                description ? String(description).slice(0, 255) : null,
+                discount_type,
+                parsedValue,
+                parsedMax,
+                Math.max(0.00, parseFloat(min_purchase, 10) || 0),
+                parsedQuota,
+                Math.max(0, parseInt(used_count, 10) || 0),
+                parsedStart,
+                parsedEnd,
+                Number(is_active) === 0 ? 0 : 1
+            ]
+        );
+
+        return response(201, { id_promo: result.insertId }, "Promo berhasil ditambahkan", res);
+    } catch (error) {
+        if(error.code === 'ER_DUP_ENTRY'){
+            return response(400, null, 'Kode Promo sudah ada', res);
+        }
+        console.log('Admin create promo error: ', error.message);
+        return response(500, null, 'Gagal menambahkan promo', res);
+    }
+})
+
+// UPDATE PROMO
+router.patch('/promos/:id', checkOrigin, async(req, res)=>{
+    try {
+        const promoId = Number(req.params.id);
+        if (!Number.isInteger(promoId) || promoId <= 0) {
+            return response(400, null, 'ID promo tidak valid', res);
+        }
+
+        const updates = [];
+        const params = [];
+        const body = req.body || {};
+        
+        if(Object.hasOwn(body, 'code')){
+            const cleanCode = String(body.code || '').trim().toUpperCase();
+            if(!cleanCode) return response(400, null, "Kode Promo tidak boleh kosong", res);
+            updates.push('code = ?');
+            params.push(cleanCode.slice(0, 30));
+        }
+        if(Object.hasOwn(body, 'description')){
+            const description = body.description !== null ? String(body.description) : null;
+            updates.push('description = ?');
+            params.push(description !== null ? description.slice(0, 255) : null);
+        }
+        if(Object.hasOwn(body, 'discount_type')){
+            const cleanType = String(body.discount_type || '').trim();
+            if (cleanType !== 'fixed' && cleanType !== 'percent' || !cleanType) {
+                return response(400, null, 'Tipe diskon harus <fixed> atau <percent>', res)
+            }
+            updates.push('discount_type = ?');
+            params.push(cleanType);
+        }
+        if(Object.hasOwn(body, 'discount_value')){
+            const parsedValue = Number(body.discount_value)
+            if (!Number.isFinite(parsedValue) || parsedValue <= 0) {
+                return response(400, null, "Nilai diskon tidak valid", res);
+            }
+            updates.push('discount_value = ?');
+            params.push(parsedValue);
+        }
+        if(Object.hasOwn(body, 'max_discount')){
+            if (typeof body.max_discount === 'string') {
+                return response(400, null, "Maks diskon harus angka", res);
+            }
+            const parsedMax = body.max_discount === null ? null : Number(body.max_discount); 
+            if (parsedMax !== null && (!Number.isFinite(parsedMax) || parsedMax <= 0)) {
+                return response(400, null, "Maks diskon tidak valid", res);
+            }
+            updates.push('max_discount = ?');
+            params.push(parsedMax);
+        }
+        if(Object.hasOwn(body, 'min_purchase')){
+            const parsedMin = Number(body.min_purchase)
+            if (!Number.isFinite(parsedMin) || parsedMin < 0) {
+                return response(400, null, "Min pembelian tidak valid", res);
+            }
+            updates.push('min_purchase = ?');
+            params.push(parsedMin);
+        }
+        if(Object.hasOwn(body, 'quota')){
+            const parsedQuota = Number(body.quota) ? Number(body.quota) : null;
+            if (parsedQuota !== null) {
+                updates.push('quota = ?');
+                params.push(Math.max(0, parseInt(body.quota, 10) || 0));
+            } else{
+                updates.push('quota = ?');
+                params.push(null)
+            }
+        }
+        if(Object.hasOwn(body, 'used_count')){
+            updates.push('used_count = ?');
+            params.push(Math.max(0, parseInt(body.used_count, 10) || 0));
+        }
+        if(Object.hasOwn(body, 'start_at')){
+            const parsedStart = new Date(body.start_at);
+            if (Number.isNaN(parsedStart.getTime())) {
+                console.error("Format tanggal tidak valid!");
+                return response(400, null, "Format tanggal tidak valid!", res);
+            }
+            updates.push('start_at = ?');
+            params.push(parsedStart);
+        }
+        if(Object.hasOwn(body, 'end_at')){
+            const parsedEnd = new Date(body.end_at);
+            if (Number.isNaN(parsedEnd.getTime())) {
+                console.error("Format tanggal tidak valid!");
+                return response(400, null, "Format tanggal tidak valid!", res);
+            }
+            updates.push('end_at = ?');
+            params.push(parsedEnd);
+        }
+        if (Object.hasOwn(body, 'is_active')) {
+            updates.push('is_active = ?');
+            params.push(Number(body.is_active) ? 1 : 0);
+        }
+        
+        if (updates.length === 0) {
+            return response(400, null, "Tidak ada data yang diperbarui", res);
+        }
+
+        params.push(promoId);
+        const [result] = await db.execute(
+            `UPDATE promos SET ${updates.join(', ')} WHERE id_promo = ?`,
+            params
+        );
+
+        if (result.affectedRows === 0) {
+            return response(404, null, "Promo tidak ditemukan", res);
+        }
+
+
+        return response(200, { id_promo: promoId }, "Promo berhasil diperbarui", res);
+    } catch (error) {
+        if (error.code === 'ER_DUP_ENTRY') {
+            return response(409, null, "Gagal update promo karna kode promo telah ada", res);
+        }
+        console.error("Admin update promos error:", error.message);
+        return response(500, null, "Gagal memperbarui promo", res);
+    }
+})
+
+// HAPUS PROMO
+router.delete('/promos/:id', checkOrigin, async(req,res)=>{
+    try {
+        const promoId = Number(req.params.id)
+        if (!promoId || !Number.isFinite(promoId) || !Number.isInteger(promoId) || promoId <= 0) {
+            return response(400, null, 'Invalid ID Promo', res);
+        }
+        const [result] = await db.execute(
+            'DELETE FROM promos WHERE id_promo = ?',
+            [promoId]
+        );
+        if (result.affectedRows === 0) {
+            return response(404, null, 'Promo tidak ditemukan', res);
+        }
+        return response(200, null, 'Promo berhasil dihapus', res);
+    } catch (error) {
+        if (error.code === 'ER_ROW_IS_REFERENCED_2') {
+            return response(409, null, "Gagal menghapus promo karna terdapat foreign key di tabel lain", res);
+        }
+        console.error("Admin delete promo error:", error.message);
+        return response(500, null, "Gagal menghapus promo", res);
+    }
+})
+
+// DAFTAR KATEGORI PRODUK
+router.get('/product-categories', async(req, res)=>{
+    try {
+        const { id_category } = req.query;
+        const conditions = [];
+        const params = [];
+
+        if (id_category !== undefined && String(id_category).trim() !== '') {
+            const parsedCategoryId = Number(id_category);
+            if (!Number.isInteger(parsedCategoryId) || parsedCategoryId <= 0) {
+                return response(400, null, "Filter id_category tidak valid", res);
+            }
+            conditions.push('pc.id_category = ?');
+            params.push(parsedCategoryId);
+        }
+        
+        const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+        
+        const [rows] = await db.execute(
+            `SELECT
+                pc.id_category,
+                pc.name,
+                pc.sort_order,
+                g.id_game,
+                g.name AS game_name
+            FROM product_categories pc
+            INNER JOIN games g ON pc.id_game = g.id_game
+            ${whereClause}
+            ORDER BY g.id_game ASC, pc.sort_order DESC`,
+            params
+        );
+
+        return response(200, rows, "Daftar Kategori Produk", res);
+    } catch (error) {
+        console.error("Admin get product categories error:", error.message);
+        return response(500, null, "Gagal memuat daftar kategori produk", res);
+    }    
+})
+
+// UPDATE KATEGORI PRODUK
+router.post('/product-categories', checkOrigin, async(req,res)=>{
+    try {
+        const {
+            id_game,
+            name,
+            sort_order
+        } = req.body || {};
+
+        if (!Number.isInteger(Number(sort_order)) || !Number.isInteger(Number(id_game)) || !Number.isFinite(Number(id_game)) || !Number.isFinite(Number(sort_order))) {
+            return response(400, null, "ID Game dan Sort order harus angka", res);
+        }
+
+        if (typeof name !== 'string' || !name.trim()) {
+            return response(400, null, "Nama kategori wajib diisi", res);
+        }
+        if (Number(sort_order) <= 0) {
+            return response(400, null, "Sort order harus angka postif", res);
+        }
+        if(Number(id_game) <= 0){
+            return response(400, null, "Invalid ID Game", res)
+        }
+
+        const sql = "SELECT * FROM games WHERE id_game = ?"
+        const [rows] = await db.execute(sql, [Number(id_game)])
+        
+        if (rows.length === 0) {
+            return response(404, null, 'ID Games tidak ditemukan', res);
+        }
+
+        const [result] = await db.execute('INSERT INTO product_categories (id_game, name, sort_order) VALUES (?, ?, ?)', 
+            [
+                Number(id_game), 
+                name ? String(name).trim().slice(0, 50) : '',
+                Number(sort_order)
+            ]
+        )
+
+        return response(201, { id_product_categories: result.insertId }, "Kategori produk berhasil ditambahkan", res);
+    } catch (error) {
+        if (error.code === 'ER_DUP_ENTRY') {
+            return response(409, null, 'Nama kategori sudah terpakai', res);
+        }
+
+        console.log('Admin create product categories error: ', error.message);
+        return response(500, null, 'Gagal menambahkan kategori produk', res);
+    }
+})
+
+// UPDATE PROMO
+router.patch('/product-categories/:id', checkOrigin, async(req, res)=>{
+    try {
+        const pcId = Number(req.params.id);
+        if (!Number.isInteger(pcId) || pcId <= 0) {
+            return response(400, null, 'ID kategori produk tidak valid', res);
+        }
+
+        const updates = [];
+        const params = [];
+        const body = req.body || {};
+        
+        if(Object.hasOwn(body, 'name')){
+            const name = body.name !== null ? String(body.name).trim() : null;
+            if (!name) {
+                return response(400, null, "Nama kategori produk wajib diisi", res);
+            }
+            updates.push('name = ?');
+            params.push(name.slice(0, 50));
+        }
+        if(Object.hasOwn(body, 'sort_order')){
+            const parsedSort = Number(body.sort_order);
+            if (parsedSort <= 0 || !Number.isInteger(parsedSort)) {
+                return response(400, null, "Invalid sort order", res);
+            } else{
+                updates.push('sort_order = ?');
+                params.push(parsedSort);
+            }
+        }
+
+        if (updates.length === 0) {
+            return response(400, null, "Tidak ada data yang diperbarui", res);
+        }
+        
+        params.push(pcId);
+        const [result] = await db.execute(
+            `UPDATE product_categories SET ${updates.join(', ')} WHERE id_category = ?`,
+            params
+        );
+
+        if (result.affectedRows === 0) {
+            return response(404, null, "Kategori produk tidak ditemukan", res);
+        }
+
+        return response(200, { id_product_categories: pcId }, "Kategori Produk berhasil diperbarui", res);
+    } catch (error) {
+        if (error.code === 'ER_DUP_ENTRY') {
+            return response(409, null, 'Nama Kategori telah digunakan', res);
+        }
+        console.error("Admin update product categories error:", error.message);
+        return response(500, null, "Gagal memperbarui kategori produk", res);
+    }
+})
+
+// HAPUS KATEGORI PRODUK
+router.delete('/product-categories/:id', checkOrigin, async(req,res)=>{
+    try {
+        const pcId = Number(req.params.id)
+        if (!Number.isInteger(pcId) || pcId <= 0) {
+            return response(400, null, "ID Kategori produk tidak valid", res);
+        }
+
+        const [result] = await db.execute(
+            'DELETE FROM product_categories WHERE id_category = ?',
+            [pcId]
+        );
+        if (result.affectedRows === 0) {
+            return response(404, null, 'Kategori produk tidak ditemukan', res);
+        }
+        return response(200, null, 'Kategori produk berhasil dihapus', res);
+    } catch (error) {
+        if (error.code === 'ER_ROW_IS_REFERENCED_2') {
+            return response(409, null, "Gagal menghapus kategori produk karna terdapat foreign key di tabel lain", res);
+        }
+        console.error("Admin delete product categories error:", error.message);
+        return response(500, null, "Gagal menghapus kategori produk", res);
+    }
+})
 
 module.exports = router;
