@@ -97,9 +97,40 @@
 						<div id="daftarProduk"></div>
 					</section>
 
-					<section class="checkout-card">
+					<section class="checkout-card promo-code-card">
 						<div class="step-heading">
 							<span class="step-number">3</span>
+							<div>
+								<h2>Kode Promo</h2>
+								<p>Punya kode promo? Masukkan untuk mendapatkan penawaran menarik.</p>
+							</div>
+						</div>
+
+						<div class="promo-code-form">
+							<div class="promo-code-input">
+								<i class="bi bi-tag"></i>
+								<input
+									type="text"
+									id="promoCode"
+									placeholder="Masukkan kode promo"
+									autocomplete="off"
+									aria-label="Kode promo"
+								>
+							</div>
+							<button type="button" id="btnPromo" class="promo-code-button">
+								Gunakan
+							</button>
+						</div>
+
+						<div id="promoHint" class="promo-code-hint">
+							<i class="bi bi-info-circle"></i>
+							<span id="promoHintText">Pastikan kode promo masih berlaku sebelum digunakan.</span>
+						</div>
+					</section>
+
+					<section class="checkout-card">
+						<div class="step-heading">
+							<span class="step-number">4</span>
 							<div>
 								<h2>Metode pembayaran</h2>
 								<p>Pilih metode pembayaran yang tersedia.</p>
@@ -135,6 +166,9 @@
 						<div class="summary-row">
 							<span>Harga produk</span><strong id="hargaProduk">-</strong>
 						</div>
+						<div class="summary-row" id="promoDiscountRow" hidden>
+							<span>Diskon promo</span><strong id="diskonPromo">-</strong>
+						</div>
 						<div class="summary-row">
 							<span>Biaya admin</span><strong id="feeProduk">-</strong>
 						</div>
@@ -167,7 +201,7 @@
 			>
 				<div class="payment-modal-header">
 					<div>
-						<span class="section-kicker">INSTRUKSI PEMBAYARAN</span>
+						<span class="section-kicker" id="paymentModalKicker">INSTRUKSI PEMBAYARAN</span>
 						<h2 id="paymentModalTitle">Selesaikan Pembayaran</h2>
 					</div>
 					<button
@@ -193,11 +227,15 @@
 						<span>Status</span>
 						<span id="modalStatusBadge" class="payment-status-badge">pending</span>
 					</div>
+					<div class="payment-info-row" id="modalProductRow">
+						<span>Produk</span>
+						<strong id="modalProduct">-</strong>
+					</div>
 					<div class="payment-info-row">
 						<span>Total Bayar</span>
 						<strong id="modalAmount">-</strong>
 					</div>
-					<div class="payment-info-row">
+					<div class="payment-info-row" id="modalExpiryRow">
 						<span>Batas Waktu</span>
 						<strong id="modalExpiry">-</strong>
 					</div>
@@ -225,30 +263,11 @@
 					</a>
 					<p>Tempat untuk memenuhi kebutuhan top up game favoritmu dengan alur yang praktis.</p>
 				</div>
-				<div class="footer-column">
-					<h3>Navigasi</h3>
-					<a href="/landing.html">Beranda</a>
-					<a href="/landing.html#games">Daftar Game</a>
-					<a href="/landing.html#promo">Info & Promo</a>
-				</div>
-				<div class="footer-column">
-					<h3>Bantuan</h3>
-					<a href="mailto:help@imtfpedia.com">Email</a>
-					<a href="/landing.html#bantuan">Dukungan pelanggan</a>
-					<a href="/landing.html#bantuan">Syarat & privasi</a>
-				</div>
-				<div class="footer-column">
-					<h3>Ikuti kami</h3>
-					<div class="social-links">
-						<a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
-						<a href="#" aria-label="TikTok"><i class="bi bi-tiktok"></i></a>
-						<a href="#" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
-					</div>
-				</div>
+				<div class="footer-column"><h3>Peta Situs</h3><a href="/landing.html">Beranda</a><a href="/landing.html#games">Daftar Game</a><a href="/login.html">Masuk</a><a href="/register.html">Daftar</a></div>
+				<div class="footer-column"><h3>Dukungan</h3><a href="mailto:jaroyr3@gmail.com">Email</a><a href="https://www.instagram.com/itsmuazz?cnvx=MWpxNDV4bXFuYno4Yg%3D%3D&utm_source=qr">Instagram</a><a href="https://wa.me/6281212570965?s=p">WhatsApp</a></div>
+				<div class="footer-column"><h3>Legalitas</h3><a href="/policy.html#privacy">Kebijakan Privasi</a><a href="/policy.html#terms">Syarat dan Ketentuan</a></div>
 			</div>
-			<div class="footer-bottom">
-				<div class="container">© 2026 IMTF Pedia. Semua hak dilindungi.</div>
-			</div>
+			<div class="footer-bottom"><div class="container">© 2026 IMTF Pedia. Semua hak dilindungi.</div></div>
 		</footer>
 
 		<script src="/formatRupiah.js"></script>
@@ -260,6 +279,7 @@
 			let totalBayarNumerik = 0;
 			let metodeDipilih = null;
 			let transaksiAktif = null;
+			let promoAktif = null;
 
 			const formAkun = document.getElementById("gameRequirement_Input");
 			const fee = document.getElementById("feeProduk");
@@ -267,10 +287,19 @@
 			const akunKetemu = document.getElementById("akunKetemu");
 			const nicknameSummary = document.getElementById("nicknameSummary");
 			const orderNow = document.getElementById("btnOrder");
+			const promoCodeInput = document.getElementById("promoCode");
+			const btnPromo = document.getElementById("btnPromo");
+			const promoHint = document.getElementById("promoHint");
+			const promoHintText = document.getElementById("promoHintText");
+			const promoDiscountRow = document.getElementById("promoDiscountRow");
+			const diskonPromo = document.getElementById("diskonPromo");
 
 			const paymentModalBackdrop = document.getElementById("paymentModalBackdrop");
 			const modalOrderId = document.getElementById("modalOrderId");
 			const modalMethod = document.getElementById("modalMethod");
+			const modalProduct = document.getElementById("modalProduct");
+			const modalExpiryRow = document.getElementById("modalExpiryRow");
+			const paymentModalKicker = document.getElementById("paymentModalKicker");
 			const modalStatusBadge = document.getElementById("modalStatusBadge");
 			const modalAmount = document.getElementById("modalAmount");
 			const modalExpiry = document.getElementById("modalExpiry");
@@ -343,6 +372,11 @@
 				transaksiAktif = trx;
 
 				modalOrderId.textContent = trx.order_id || "-";
+				modalProduct.textContent = produkDipilih?.nama_produk || "-";
+				modalExpiryRow.hidden = false;
+				paymentModalKicker.textContent = "INSTRUKSI PEMBAYARAN";
+				document.getElementById("paymentModalTitle").textContent = "Selesaikan Pembayaran";
+				btnCheckStatus.hidden = false;
 				modalMethod.textContent = metodeDipilih?.nama || trx.payment_type || "-";
 				updateBadgeStatus(trx.transaction_status || "pending");
 				modalAmount.textContent = rupiah(
@@ -458,7 +492,24 @@
 						statusData.fraud_status !== "deny" &&
 						statusData.fraud_status !== "challenge"
 					) {
-						window.location.href = "/thanks.html";
+						modalStatusBadge.textContent = "paid";
+						modalStatusBadge.className = "payment-status-badge is-paid";
+
+						paymentModalKicker.textContent = "PEMBAYARAN BERHASIL";
+						document.getElementById("paymentModalTitle").textContent = "Thanks Ordernya Bosqyu!";
+
+						modalExpiryRow.hidden = true;
+						btnCheckStatus.hidden = true;
+
+						modalInstructionArea.innerHTML = `
+							<div class="payment-success">
+								<div class="payment-success-icon">
+									<i class="bi bi-check-lg"></i>
+								</div>
+								<h3>Pembayaran Berhasil!</h3>
+								<p>Pesanan kamu sudah berhasil dibayar dan sedang diproses.</p>
+							</div>
+						`;
 					} else if (
 						statusData.transaction_status === "expire" ||
 						statusData.transaction_status === "cancel" ||
@@ -472,9 +523,11 @@
 					console.error("Gagal cek status:", err);
 					alert("Terjadi kesalahan saat memeriksa status pembayaran.");
 				} finally {
-					btnCheckStatus.disabled = false;
-					btnCheckStatus.innerHTML =
-						'<i class="bi bi-arrow-clockwise"></i> Cek Status Pembayaran';
+					if (!btnCheckStatus.hidden) {
+						btnCheckStatus.disabled = false;
+						btnCheckStatus.innerHTML =
+							'<i class="bi bi-arrow-clockwise"></i> Cek Status Pembayaran';
+					}
 				}
 			}
 
@@ -527,6 +580,10 @@
 							firstName: nicknameVal || "Guest",
 							grossAmount: totalBayarNumerik,
 							quantity: 1,
+							promoCode:
+								promoAktif && hargaProdukDipilih >= Number(promoAktif.min_purchase)
+									? promoAktif.code
+									: null,
 						}),
 					});
 
@@ -589,9 +646,58 @@
 				nicknameSummary.textContent = "-";
 			}
 
+			function setPromoHint(type, text) {
+				promoHint.className = "promo-code-hint";
+				if (type === "success") {
+					promoHint.classList.add("is-success");
+				} else if (type === "error") {
+					promoHint.classList.add("is-error");
+				}
+				promoHintText.textContent = text;
+			}
+
+			function hitungDiskonPromo(subtotal) {
+				if (!promoAktif || subtotal <= 0) return 0;
+				if (subtotal < Number(promoAktif.min_purchase)) return 0;
+				if (promoAktif.discount_type === "percent") {
+					let rawDiscount = subtotal * (Number(promoAktif.discount_value) / 100);
+					if (promoAktif.max_discount !== null && promoAktif.max_discount !== undefined) {
+						rawDiscount = Math.min(rawDiscount, Number(promoAktif.max_discount));
+					}
+					return Number(Math.min(rawDiscount, subtotal).toFixed(2));
+				}
+				return Number(Math.min(Number(promoAktif.discount_value), subtotal).toFixed(2));
+			}
+
 			function updateRingkasan() {
+				const subtotal = Number(hargaProdukDipilih) || 0;
+				let diskon = 0;
+
+				if (promoAktif) {
+					if (subtotal > 0 && subtotal < Number(promoAktif.min_purchase)) {
+						setPromoHint(
+							"error",
+							`Minimal pembelian untuk promo ${promoAktif.code} adalah ${rupiah(promoAktif.min_purchase)}.`,
+						);
+						diskon = 0;
+					} else {
+						diskon = hitungDiskonPromo(subtotal);
+						if (diskon > 0) {
+							setPromoHint(
+								"success",
+								`Promo ${promoAktif.code} diterapkan! Hemat ${rupiah(diskon)}.`,
+							);
+						}
+					}
+				}
+
+				promoDiscountRow.hidden = diskon <= 0;
+				diskonPromo.textContent = diskon > 0 ? `- ${rupiah(diskon)}` : "-";
+
+				const afterDiscount = Math.max(0, Number((subtotal - diskon).toFixed(2)));
+
 				if (!metodeDipilih) {
-					totalBayarNumerik = Math.round(Number(hargaProdukDipilih) || 0);
+					totalBayarNumerik = Math.round(afterDiscount);
 					fee.textContent = rupiah(0);
 					totalBayar.textContent = rupiah(totalBayarNumerik);
 					return;
@@ -600,13 +706,81 @@
 				const feeFlat = Number(metodeDipilih.fee_flat) || 0;
 				const feePercent = Number(metodeDipilih.fee_percent) || 0;
 				const biayaAdmin = Number(
-					(feeFlat + Number(hargaProdukDipilih) * feePercent).toFixed(2),
+					(feeFlat + afterDiscount * feePercent).toFixed(2),
 				);
-				totalBayarNumerik = Math.round(Number(hargaProdukDipilih) + biayaAdmin);
+				totalBayarNumerik = Math.round(afterDiscount + biayaAdmin);
 
 				fee.textContent = rupiah(biayaAdmin);
 				totalBayar.textContent = rupiah(totalBayarNumerik);
 			}
+
+			async function terapkanPromo() {
+				const kode = promoCodeInput ? promoCodeInput.value.trim() : "";
+				if (!kode) {
+					promoAktif = null;
+					setPromoHint("default", "Pastikan kode promo masih berlaku sebelum digunakan.");
+					updateRingkasan();
+					return;
+				}
+				if (!produkDipilih) {
+					setPromoHint("error", "Pilih produk terlebih dahulu sebelum menggunakan kode promo.");
+					return;
+				}
+
+				const gameIdParam = new URLSearchParams(window.location.search).get("id") || "";
+				const params = new URLSearchParams({
+					code: kode,
+					subtotal: String(hargaProdukDipilih || 0),
+				});
+				if (gameIdParam) {
+					params.set("gameId", gameIdParam);
+				}
+
+				btnPromo.disabled = true;
+				btnPromo.textContent = "Mengecek...";
+
+				try {
+					const res = await fetch(`/api/games/cek-promo?${params.toString()}`);
+					const data = await res.json();
+
+					if (!res.ok || !data?.[0]?.payload) {
+						promoAktif = null;
+						setPromoHint("error", data?.[0]?.message || "Kode promo tidak valid.");
+						updateRingkasan();
+						return;
+					}
+
+					promoAktif = data[0].payload;
+					promoCodeInput.value = promoAktif.code;
+					updateRingkasan();
+				} catch (err) {
+					console.error("Gagal cek promo:", err);
+					promoAktif = null;
+					setPromoHint("error", "Terjadi kesalahan saat memeriksa kode promo.");
+					updateRingkasan();
+				} finally {
+					btnPromo.disabled = false;
+					btnPromo.textContent = "Gunakan";
+				}
+			}
+
+			btnPromo.addEventListener("click", terapkanPromo);
+			promoCodeInput.addEventListener("keydown", (e) => {
+				if (e.key === "Enter") {
+					e.preventDefault();
+					terapkanPromo();
+				}
+			});
+			promoCodeInput.addEventListener("input", () => {
+				if (
+					promoAktif &&
+					promoCodeInput.value.trim().toUpperCase() !== promoAktif.code.toUpperCase()
+				) {
+					promoAktif = null;
+					setPromoHint("default", "Pastikan kode promo masih berlaku sebelum digunakan.");
+					updateRingkasan();
+				}
+			});
 
 			async function cekAkun(game, userId, zoneId = "") {
 				const userIdLabel = game.user_id_label || "User ID";
