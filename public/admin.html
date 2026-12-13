@@ -209,11 +209,35 @@
                         <option value="">Pilih Game...</option>
                     </select>
                     <input type="text" id="catNameInput" name="name" class="panel-input" placeholder="Nama Kategori" aria-label="Nama Kategori Produk" maxlength="50" required />
-                    <input type="number" id="catSortOrderInput" name="sort_order" class="panel-input" placeholder="Urutan Tampil" aria-label="Urutan Tampil Kategori" min="0" step="1" />
+                    <input type="number" id="catSortOrderInput" name="sort_order" class="panel-input" placeholder="Urutan Tampil" aria-label="Urutan Tampil Kategori" min="1" step="1" />
                     <button type="submit" id="addCategoryBtn" class="auth-submit-btn inline-form-full" style="margin-top: 0;">
                         <i class="bi bi-plus-circle"></i> Tambah Kategori
                     </button>
                 </form>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-card-header">
+                    <div>
+                        <h2>Daftar Kategori Produk</h2>
+                    </div>
+                </div>
+                <div class="data-table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Game</th>
+                                <th>Nama Kategori</th>
+                                <th>Urutan Tampil</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminCategoriesBody">
+                            <tr><td colspan="5" class="empty-table-state">Memuat daftar kategori...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             <div class="panel-card">
@@ -296,19 +320,39 @@
         </section>
     </main>
 
-    <footer class="site-footer compact-footer">
-        <div class="container footer-bottom">
-            © 2026 IMTF Pedia. Semua hak dilindungi.
+    <footer class="site-footer" id="bantuan">
+        <div class="container footer-main">
+            <div class="footer-about">
+                <a class="brand" href="/landing.html">
+                    <span class="brand-mark"><img src="/assets/logo.png" alt="Logo" /></span>
+                    <span>IMTF<span class="brand-accent">PEDIA</span></span>
+                </a>
+                <p>Tempat untuk memenuhi kebutuhan top up game favoritmu dengan alur yang praktis.</p>
+            </div>
+            <div class="footer-column"><h3>Peta Situs</h3><a href="/landing.html">Beranda</a><a href="#games">Daftar Game</a><a href="/login.html">Masuk</a><a href="/register.html">Daftar</a></div>
+            <div class="footer-column"><h3>Dukungan</h3><a href="mailto:jaroyr3@gmail.com">Email</a><a href="https://www.instagram.com/itsmuazz?cnvx=MWpxNDV4bXFuYno4Yg%3D%3D&utm_source=qr">Instagram</a><a href="https://wa.me/6281212570965?s=p">WhatsApp</a></div>
+            <div class="footer-column"><h3>Legalitas</h3><a href="/policy.html">Kebijakan Privasi</a><a href="/policy.html">Syarat dan Ketentuan</a></div>
         </div>
+        <div class="footer-bottom"><div class="container">© 2026 IMTF Pedia. Semua hak dilindungi.</div></div>
     </footer>
 
     <script src="/formatRupiah.js"></script>
     <script src="/auth.js"></script>
     <script>
         let currentAdmin = null;
+        let catalogGames = [];
         const STATUS_LIST = ['pending', 'paid', 'processing', 'success', 'failed', 'expired', 'refunded'];
         // Endpoint Kategori
         const ADD_CATEGORY_ENDPOINT = '/admin/product-categories';
+
+        function findCategorySortOrderConflictClient(gameId, sortOrder, excludeCategoryId = null) {
+            const selectedGame = catalogGames.find((g) => Number(g.id_game) === Number(gameId));
+            return (selectedGame?.categories || []).find(
+                (cat) =>
+                    Number(cat.sort_order) === Number(sortOrder) &&
+                    (excludeCategoryId === null || Number(cat.id_category) !== Number(excludeCategoryId))
+            ) || null;
+        }
 
         function showAlert(el, type, msg) {
             el.hidden = false;
@@ -439,6 +483,7 @@
 
         async function loadCatalog() {
             const gamesBody = document.getElementById('adminGamesBody');
+            const categoriesBody = document.getElementById('adminCategoriesBody');
             const productsBody = document.getElementById('adminProductsBody');
             const catSelect = document.getElementById('prodCategorySelect');
             //iki anyar const
@@ -460,6 +505,7 @@
 
             const games = gamesData?.[0]?.payload || [];
             const products = productsData?.[0]?.payload || [];
+            catalogGames = games;
 
             //iki pisan
             catSelect.innerHTML = '<option value="">Pilih Game & Kategori...</option>';
@@ -559,6 +605,151 @@
                 tr.append(tdId, tdName, tdPub, tdSlug, tdCount, tdStatus, tdAct);
                 gamesBody.appendChild(tr);
             });
+
+            categoriesBody.innerHTML = '';
+            const allCategories = games.flatMap((game) =>
+                (game.categories || []).map((cat) => ({
+                    ...cat,
+                    id_game: game.id_game,
+                    game_name: game.name,
+                }))
+            );
+
+            if (allCategories.length === 0) {
+                const emptyTr = document.createElement('tr');
+                const emptyTd = document.createElement('td');
+                emptyTd.colSpan = 5;
+                emptyTd.className = 'empty-table-state';
+                emptyTd.textContent = 'Belum ada kategori produk.';
+                emptyTr.appendChild(emptyTd);
+                categoriesBody.appendChild(emptyTr);
+            } else {
+                allCategories.forEach((cat) => {
+                    const tr = document.createElement('tr');
+
+                    const tdId = document.createElement('td');
+                    tdId.textContent = cat.id_category;
+
+                    const tdGame = document.createElement('td');
+                    tdGame.textContent = cat.game_name;
+
+                    const tdName = document.createElement('td');
+                    const nameInput = document.createElement('input');
+                    nameInput.type = 'text';
+                    nameInput.className = 'panel-input';
+                    nameInput.maxLength = 50;
+                    nameInput.style.minHeight = '34px';
+                    nameInput.style.minWidth = '150px';
+                    nameInput.value = cat.name;
+                    tdName.appendChild(nameInput);
+
+                    const tdSort = document.createElement('td');
+                    const sortInput = document.createElement('input');
+                    sortInput.type = 'number';
+                    sortInput.className = 'panel-input';
+                    sortInput.min = '1';
+                    sortInput.step = '1';
+                    sortInput.style.minHeight = '34px';
+                    sortInput.style.width = '90px';
+                    sortInput.value = Number(cat.sort_order);
+                    tdSort.appendChild(sortInput);
+
+                    const tdAct = document.createElement('td');
+                    const actWrap = document.createElement('div');
+                    actWrap.style.display = 'flex';
+                    actWrap.style.gap = '6px';
+                    actWrap.style.alignItems = 'center';
+
+                    const saveBtn = document.createElement('button');
+                    saveBtn.type = 'button';
+                    saveBtn.className = 'action-btn';
+                    saveBtn.textContent = 'Simpan';
+                    saveBtn.addEventListener('click', async () => {
+                        const cleanName = nameInput.value.trim();
+                        if (!cleanName) {
+                            showAlert(alertEl, 'error', 'Nama kategori wajib diisi.');
+                            nameInput.focus();
+                            return;
+                        }
+                        if (cleanName.length > 50) {
+                            showAlert(alertEl, 'error', 'Nama kategori maksimal 50 karakter.');
+                            nameInput.focus();
+                            return;
+                        }
+
+                        const parsedSort = Number(sortInput.value.trim());
+                        if (!Number.isInteger(parsedSort) || parsedSort <= 0) {
+                            showAlert(alertEl, 'error', 'Urutan tampil harus berupa bilangan bulat positif (minimal 1).');
+                            sortInput.focus();
+                            return;
+                        }
+
+                        const conflict = findCategorySortOrderConflictClient(cat.id_game, parsedSort, cat.id_category);
+                        if (conflict) {
+                            showAlert(
+                                alertEl,
+                                'error',
+                                `Urutan tampil ${parsedSort} sudah dipakai oleh kategori "${conflict.name}" pada game ini.`
+                            );
+                            sortInput.focus();
+                            return;
+                        }
+
+                        saveBtn.disabled = true;
+                        try {
+                            const res = await authFetch(`${ADD_CATEGORY_ENDPOINT}/${cat.id_category}`, {
+                                method: 'PATCH',
+                                body: JSON.stringify({
+                                    name: cleanName,
+                                    sort_order: parsedSort,
+                                }),
+                            });
+                            const data = await res.json().catch(() => null);
+                            if (!res.ok) {
+                                showAlert(alertEl, 'error', data?.[0]?.message || `Gagal memperbarui kategori (HTTP ${res.status}).`);
+                                return;
+                            }
+                            showAlert(alertEl, 'success', data?.[0]?.message || `Kategori ${cleanName} berhasil diperbarui.`);
+                            await loadCatalog();
+                        } catch (err) {
+                            showAlert(alertEl, 'error', err?.message || 'Gagal memperbarui kategori.');
+                        } finally {
+                            saveBtn.disabled = false;
+                        }
+                    });
+
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.type = 'button';
+                    deleteBtn.className = 'action-btn';
+                    deleteBtn.textContent = 'Hapus';
+                    deleteBtn.addEventListener('click', async () => {
+                        if (!confirm(`Apakah anda yakin ingin menghapus kategori "${cat.name}"?`)) return;
+                        deleteBtn.disabled = true;
+                        try {
+                            const res = await authFetch(`${ADD_CATEGORY_ENDPOINT}/${cat.id_category}`, {
+                                method: 'DELETE',
+                            });
+                            const data = await res.json().catch(() => null);
+                            if (!res.ok) {
+                                showAlert(alertEl, 'error', data?.[0]?.message || `Gagal menghapus kategori (HTTP ${res.status}).`);
+                                return;
+                            }
+                            showAlert(alertEl, 'success', data?.[0]?.message || `Kategori ${cat.name} berhasil dihapus.`);
+                            await Promise.all([loadCatalog(), loadStats()]);
+                        } catch (err) {
+                            showAlert(alertEl, 'error', err?.message || 'Gagal menghapus kategori.');
+                        } finally {
+                            deleteBtn.disabled = false;
+                        }
+                    });
+
+                    actWrap.append(saveBtn, deleteBtn);
+                    tdAct.appendChild(actWrap);
+
+                    tr.append(tdId, tdGame, tdName, tdSort, tdAct);
+                    categoriesBody.appendChild(tr);
+                });
+            }
 
             productsBody.innerHTML = '';
             products.forEach((prod) => {
@@ -890,12 +1081,23 @@
             let sortOrder = 1;
             if (rawSort !== '') {
                 const parsedSort = Number(rawSort);
-                if (!Number.isInteger(parsedSort) || parsedSort < 0) {
-                    showAlert(alertEl, 'error', 'Urutan tampil harus berupa bilangan bulat (minimal 0).');
+                if (!Number.isInteger(parsedSort) || parsedSort <= 0) {
+                    showAlert(alertEl, 'error', 'Urutan tampil harus berupa bilangan bulat positif (minimal 1).');
                     sortInput.focus();
                     return;
                 }
                 sortOrder = parsedSort;
+            }
+
+            const conflictingCategory = findCategorySortOrderConflictClient(gameId, sortOrder);
+            if (conflictingCategory) {
+                showAlert(
+                    alertEl,
+                    'error',
+                    `Urutan tampil ${sortOrder} sudah dipakai oleh kategori "${conflictingCategory.name}" pada game ini.`
+                );
+                sortInput.focus();
+                return;
             }
 
             const payload = {
