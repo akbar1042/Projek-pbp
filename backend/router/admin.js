@@ -982,6 +982,18 @@ router.get('/product-categories', async(req, res)=>{
         return response(500, null, "Gagal memuat daftar kategori produk", res);
     }    
 })
+//iki ditambah raja
+async function findCategorySortOrderConflict(gameId, sortOrder, excludeCategoryId = null) {
+    const params = [Number(gameId), Number(sortOrder)];
+    let sql = 'SELECT id_category, name FROM product_categories WHERE id_game = ? AND sort_order = ?';
+    if (excludeCategoryId !== null) {
+        sql += ' AND id_category <> ?';
+        params.push(Number(excludeCategoryId));
+    }
+    sql += ' LIMIT 1';
+    const [rows] = await db.execute(sql, params);
+    return rows[0] || null;
+}
 
 // UPDATE KATEGORI PRODUK
 router.post('/product-categories', checkOrigin, async(req,res)=>{
@@ -1012,6 +1024,11 @@ router.post('/product-categories', checkOrigin, async(req,res)=>{
         if (rows.length === 0) {
             return response(404, null, 'ID Games tidak ditemukan', res);
         }
+        //iki pisan
+        const conflict = await findCategorySortOrderConflict(id_game, sort_order);
+        if (conflict) {
+            return response(409, null, `Urutan tampil ${Number(sort_order)} sudah dipakai oleh kategori "${conflict.name}" pada game ini`, res);
+        }
 
         const [result] = await db.execute('INSERT INTO product_categories (id_game, name, sort_order) VALUES (?, ?, ?)', 
             [
@@ -1032,12 +1049,20 @@ router.post('/product-categories', checkOrigin, async(req,res)=>{
     }
 })
 
-// UPDATE PROMO
+// UPDATE kategori
 router.patch('/product-categories/:id', checkOrigin, async(req, res)=>{
     try {
         const pcId = Number(req.params.id);
         if (!Number.isInteger(pcId) || pcId <= 0) {
             return response(400, null, 'ID kategori produk tidak valid', res);
+        }
+        //iki juga
+        const [catRows] = await db.execute(
+            'SELECT id_category, id_game FROM product_categories WHERE id_category = ? LIMIT 1',
+            [pcId]
+        );
+        if (catRows.length === 0) {
+            return response(404, null, "Kategori produk tidak ditemukan", res);
         }
 
         const updates = [];
@@ -1056,10 +1081,14 @@ router.patch('/product-categories/:id', checkOrigin, async(req, res)=>{
             const parsedSort = Number(body.sort_order);
             if (parsedSort <= 0 || !Number.isInteger(parsedSort)) {
                 return response(400, null, "Invalid sort order", res);
-            } else{
-                updates.push('sort_order = ?');
-                params.push(parsedSort);
             }
+            //else tak hapus tak ganti iki
+            const conflict = await findCategorySortOrderConflict(catRows[0].id_game, parsedSort, pcId);
+            if (conflict) {
+                return response(409, null, `Urutan tampil ${parsedSort} sudah dipakai oleh kategori "${conflict.name}" pada game ini`, res);
+            }
+            updates.push('sort_order = ?');
+            params.push(parsedSort);
         }
 
         if (updates.length === 0) {
