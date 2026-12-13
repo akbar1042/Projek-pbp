@@ -13,26 +13,26 @@
     <link rel="stylesheet" href="/style.css">
 </head>
 <!--kebijakan privasi dan ketentuan-->
-<body>
-    <header class="site-header">
+<header class="site-header">
         <nav class="navbar container">
             <a class="brand" href="/landing.html" aria-label="IMTF Pedia Beranda">
-                <span class="brand-mark">
-                    <img src="/assets/logo.png" alt="Logo IMTF Pedia">
-                </span>
+                <span class="brand-mark"><img src="/assets/logo.png" alt="Logo" /></span>
                 <span>IMTF<span class="brand-accent">PEDIA</span></span>
             </a>
 
             <div class="nav-links">
                 <a class="nav-link" href="/landing.html">Beranda</a>
                 <a class="nav-link" href="/landing.html#games">Daftar Game</a>
-                <a class="nav-link" href="/landing.html#promo">Promo</a>
-                <a class="nav-link" href="/landing.html#bantuan">Bantuan</a>
+                <a class="nav-link" href="/policy.html">Legalitas</a>
             </div>
 
-            <a class="login-btn" href="/login.html">
-                <i class="bi bi-person"></i> Login
-            </a>
+            <form id="searchForm" class="search-form">
+                <i class="bi bi-search"></i>
+                <input id="searchInput" type="search" placeholder="Cari game..." aria-label="Cari game">
+            </form>
+
+            <!-- Tautan login disiapkan untuk halaman login yang akan dibuat berikutnya. -->
+            <a class="login-btn" href="/login.html"><i class="bi bi-person"></i> Login</a>
         </nav>
     </header>
 
@@ -42,7 +42,7 @@
                 <div class="section-heading">
                     <div>
                         <span class="section-kicker">INFORMASI & PERLINDUNGAN PENGGUNA</span>
-                        <h2>Kebijakan & Ketentuan</h2>
+                        <h2 style="color: aliceblue;">Kebijakan & Ketentuan</h2>
                         <p>Sebelum menggunakan layanan IMTF Pedia, silakan baca kebijakan privasi serta syarat dan ketentuan berikut. Dokumen ini menjelaskan aturan penggunaan layanan dan bagaimana informasi pengguna dikelola.</p>
                     </div>
                 </div>
@@ -228,6 +228,7 @@
         </div>
     </footer>
 
+    <script src="auth.js"></script>
     <script>
         const policyTabs = document.querySelectorAll('.policy-tab');
         const policyPages = document.querySelectorAll('.checkout-card');
@@ -273,6 +274,7 @@
         window.addEventListener('popstate', tampilkanPolicy);
         window.addEventListener('hashchange', tampilkanPolicy);
 
+        syncNavbarAuth();
         tampilkanPolicy();
     </script>
 </body>
