@@ -302,13 +302,14 @@
         </div>
     </footer>
 
+    <script src="https://jsdelivr.net"></script>
     <script src="/formatRupiah.js"></script>
     <script src="/auth.js"></script>
     <script>
         let currentAdmin = null;
         const STATUS_LIST = ['pending', 'paid', 'processing', 'success', 'failed', 'expired', 'refunded'];
         // Endpoint Kategori
-        const ADD_CATEGORY_ENDPOINT = '/admin/categories';
+        const ADD_CATEGORY_ENDPOINT = '/admin/product-categories';
 
         function showAlert(el, type, msg) {
             el.hidden = false;
@@ -485,14 +486,18 @@
                 const tr = document.createElement('tr');
                 const tdId = document.createElement('td');
                 tdId.textContent = game.id_game;
+                
                 const tdName = document.createElement('td');
                 const nameStrong = document.createElement('strong');
                 nameStrong.textContent = game.name;
                 tdName.appendChild(nameStrong);
+
                 const tdPub = document.createElement('td');
                 tdPub.textContent = game.publisher || '-';
+
                 const tdSlug = document.createElement('td');
                 tdSlug.textContent = game.slug;
+
                 const tdCount = document.createElement('td');
                 tdCount.textContent = game.product_count;
 
@@ -503,9 +508,10 @@
                 tdStatus.appendChild(badge);
 
                 const tdAct = document.createElement('td');
+                
                 const toggleBtn = document.createElement('button');
                 toggleBtn.type = 'button';
-                toggleBtn.className = 'action-btn';
+                toggleBtn.className = 'action-btn action-btn-danger';
                 toggleBtn.textContent = Number(game.is_active) === 1 ? 'Nonaktifkan' : 'Aktifkan';
                 toggleBtn.addEventListener('click', async () => {
                     toggleBtn.disabled = true;
@@ -522,6 +528,39 @@
                 });
                 tdAct.appendChild(toggleBtn);
 
+                const deleteBtn = document.createElement('button');
+                deleteBtn.type = 'button';
+                deleteBtn.className = 'action-btn';
+                deleteBtn.textContent = 'Hapus Game'
+                deleteBtn.addEventListener('click', async()=>{
+                    const yakin = confirm('Apakah anda yakin ingin menghapus data ini?');
+                    if(!yakin) return;
+                    
+                    try {
+                        deleteBtn.disabled = true;
+                        const res = await authFetch(`/admin/games/${game.id_game}`, {
+                            method: 'DELETE',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            }
+                        });
+                        
+                        if (!res.ok) {
+                            const errorData = await res.json().catch(()=> ({}));
+                            throw new Error(errorData.message || `Gagal menghapus game (Status: ${res.status})`);
+                        }
+
+                        tr.remove();
+                        showAlert(alertEl, 'success', `Status game ${game.name} telah dihapus.`)
+                        await Promise.all([loadCatalog(), loadStats()]);
+                        deleteBtn.disabled = false;
+                    } catch (error) {
+                        console.log('Error: ', error);
+                        showAlert(alertEl, 'Gagal', `Status game ${game.name} gagal dihapus`)
+                    }
+                })
+                tdAct.appendChild(deleteBtn);
+                
                 tr.append(tdId, tdName, tdPub, tdSlug, tdCount, tdStatus, tdAct);
                 gamesBody.appendChild(tr);
             });
@@ -594,7 +633,38 @@
                     toggleBtn.disabled = false;
                 });
 
-                actWrap.append(savePriceBtn, toggleBtn);
+                const deletePriceBtn = document.createElement('button');
+                deletePriceBtn.type = 'button';
+                deletePriceBtn.className = 'action-btn';
+                deletePriceBtn.textContent = 'Hapus Produk';
+                deletePriceBtn.addEventListener('click', async(req, res)=>{
+                    const yakin = confirm('Apakah anda yakin ingin menghapus item product?');
+                    if(!yakin) return;
+
+                    try {
+                        deletePriceBtn.disabled = true;
+                        const res = await authFetch(`/admin/products/${prod.id_product}`, {
+                            method: 'DELETE',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            }
+                        });
+
+                        if (!res.ok) {
+                            const errorData = await res.json().catch(()=> ({}));
+                            throw new Error(errorData.message || `Gagal menghapus produk (Status: ${res.status})`);
+                        }
+
+                        tr.remove();
+                        showAlert(alertEl, 'success', `Status produk ${prod.name} telah dihapus.`)
+                        await Promise.all([loadCatalog(), loadStats()]);
+                        deletePriceBtn.disabled = false;
+                    } catch (error) {
+                        console.log('Error: ', error);
+                        showAlert(alertEl, 'Gagal', `Status produk ${prod.name} gagal dihapus`)
+                    }
+                })
+                actWrap.append(savePriceBtn, toggleBtn, deletePriceBtn);
                 tdAct.appendChild(actWrap);
                 tr.append(tdSku, tdGameCat, tdName, tdPrice, tdStatus, tdAct);
                 productsBody.appendChild(tr);
@@ -632,17 +702,53 @@
 
                 const tdTrx = document.createElement('td');
                 tdTrx.textContent = u.transaction_count;
-
+                
                 const tdRole = document.createElement('td');
                 const badge = document.createElement('span');
                 badge.className = `role-badge ${u.role === 'admin' ? 'is-admin' : 'is-customer'}`;
                 badge.textContent = u.role;
                 tdRole.appendChild(badge);
-
+                
                 const tdAct = document.createElement('td');
                 const toggleRoleBtn = document.createElement('button');
+                const deleteUserBtn = document.createElement('button');
+                deleteUserBtn.type = 'button';
+                deleteUserBtn.className = 'action-btn'
+                deleteUserBtn.textContent = 'Hapus Akun'
+                deleteUserBtn.addEventListener('click', async()=>{
+                if (currentAdmin && Number(u.id_user) === Number(currentAdmin.id_user)) {
+                    toggleRoleBtn.disabled = true;
+                    toggleRoleBtn.title = 'Tidak bisa mengubah role sendiri';
+                }
+                const yakin = confirm('Anda yakin ingin menghapus akun ini?');
+                if (!yakin) return;
+                
+                try {
+                    deleteUserBtn.disabled = true;
+                    const res = await authFetch(`/admin/users/${u.id_user}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                
+                    if (!res.ok) {
+                        const errorData = await res.json().catch(()=> ({}));
+                        throw new Error(errorData.message || `Gagal menghapus user (Status: ${res.status})`);
+                    }
+                
+                    tr.remove();
+                    showAlert(alertEl, 'success', `Status user ${u.name} telah dihapus.`)
+                    await loadUsers();
+                    deleteUserBtn.disabled = false;
+                } catch (error) {
+                    console.log('Error: ', error);
+                    showAlert(alertEl, 'Gagal', `Status user ${u.name} gagal dihapus`)
+                }
+                })
+
                 toggleRoleBtn.type = 'button';
-                toggleRoleBtn.className = 'action-btn';
+                toggleRoleBtn.className = 'action-btn action-btn-danger';
                 const targetRole = u.role === 'admin' ? 'customer' : 'admin';
                 toggleRoleBtn.textContent = u.role === 'admin' ? 'Jadikan Customer' : 'Jadikan Admin';
                 if (currentAdmin && Number(u.id_user) === Number(currentAdmin.id_user)) {
@@ -659,7 +765,7 @@
                     showAlert(alertEl, patchRes.ok ? 'success' : 'error', patchData?.[0]?.message || 'Role diperbarui.');
                     if (patchRes.ok) await loadUsers();
                 });
-                tdAct.appendChild(toggleRoleBtn);
+                tdAct.append(toggleRoleBtn, deleteUserBtn);
 
                 tr.append(tdId, tdUser, tdEmail, tdPhone, tdTrx, tdRole, tdAct);
                 body.appendChild(tr);

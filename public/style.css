@@ -2325,6 +2325,11 @@ select {
   border-color: var(--crimson);
 }
 
+.action-btn + .action-btn {
+  margin-left: 8px;
+}
+
+
 .action-btn {
   display: inline-flex;
   align-items: center;
