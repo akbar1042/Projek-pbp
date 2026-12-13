@@ -132,7 +132,7 @@ router.post('/register', checkOrigin, authRateLimiter, async (req, res) => {
     }
 });
 
-// LOGIN (mendukung Email atau Username, multi-device)
+// LOGIN
 router.post('/login', checkOrigin, authRateLimiter, async (req, res) => {
     try {
         const { identifier, email, password } = req.body || {};
@@ -185,7 +185,7 @@ router.post('/login', checkOrigin, authRateLimiter, async (req, res) => {
     }
 });
 
-// REFRESH TOKEN ROTATION (POST, dengan Reuse Detection & Multi-Device Support)
+// REFRESH TOKEN ROTATION (POST, dengan Reuse Detection)
 router.post('/refresh', checkOrigin, async (req, res) => {
     const oldRefreshToken = req.cookies?.refreshToken;
     if (!oldRefreshToken) {
