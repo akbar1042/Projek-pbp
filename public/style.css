@@ -3113,3 +3113,54 @@ select {
 .payment-modal-actions button[hidden] {
     display: none !important;
 }
+
+/* Admin Promo Inline Controls */
+#addPromoForm {
+    align-items: end;
+}
+
+.promo-date-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--dark-muted);
+}
+
+.promo-inline-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.promo-inline-ctrl {
+    min-height: 34px;
+    background: transparent;
+}
+
+.promo-code-input {
+    min-width: 130px;
+    text-transform: uppercase;
+}
+
+.promo-type-select {
+    min-width: 100px;
+}
+
+.promo-val-input {
+    width: 110px;
+}
+
+.promo-quota-input {
+    width: 85px;
+}
+
+.promo-scope-note {
+    display: block;
+    margin-top: 4px;
+    color: var(--dark-muted);
+}
+
+#adminPromoTab .data-table tbody tr:hover {
+    background: transparent;
+}
