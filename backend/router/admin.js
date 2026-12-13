@@ -680,6 +680,7 @@ router.get('/promos', async(req, res)=>{
                 p.start_at,
                 p.end_at,
                 p.is_active,
+                p.banner_url,
                 g.id_game,
                 g.name AS game_name
             FROM promos p
@@ -711,7 +712,8 @@ router.post('/promos', checkOrigin, async(req,res)=>{
             used_count = 0,
             start_at,
             end_at,
-            is_active = 1
+            is_active = 1,
+            banner_url = null
         } = req.body || {};
 
         const gameId = id_game !== null ? Number(id_game) : null;
@@ -772,8 +774,8 @@ router.post('/promos', checkOrigin, async(req,res)=>{
         const [result] = await db.execute(
             `INSERT INTO promos (
                 id_game, code, description, discount_type, discount_value,
-                max_discount, min_purchase, quota, used_count, start_at, end_at, is_active
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ? ,?, ?)`,
+                max_discount, min_purchase, quota, used_count, start_at, end_at, is_active, banner_url
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
              [
                 gameId,
                 code.trim().toUpperCase().slice(0, 30),
@@ -786,7 +788,8 @@ router.post('/promos', checkOrigin, async(req,res)=>{
                 Math.max(0, parseInt(used_count, 10) || 0),
                 parsedStart,
                 parsedEnd,
-                Number(is_active) === 0 ? 0 : 1
+                Number(is_active) === 0 ? 0 : 1,
+                banner_url ? String(banner_url).trim().slice(0, 255) : null
             ]
         );
 
@@ -893,6 +896,11 @@ router.patch('/promos/:id', checkOrigin, async(req, res)=>{
         if (Object.hasOwn(body, 'is_active')) {
             updates.push('is_active = ?');
             params.push(Number(body.is_active) ? 1 : 0);
+        }
+        if (Object.hasOwn(body, 'banner_url')) {
+            const cleanBanner = body.banner_url !== null ? String(body.banner_url).trim() : '';
+            updates.push('banner_url = ?');
+            params.push(cleanBanner ? cleanBanner.slice(0, 255) : null);
         }
         
         if (updates.length === 0) {

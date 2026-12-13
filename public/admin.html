@@ -91,6 +91,9 @@
             <button type="button" class="tab-btn" data-tab="adminUsersTab">
                 <i class="bi bi-people"></i> Kelola Pengguna
             </button>
+            <button type="button" class="tab-btn" data-tab="adminPromoTab">
+                <i class="bi bi-percent"></i> Promo
+            </button>
         </div>
 
         <section id="adminTrxTab" class="tab-panel panel-card">
@@ -317,6 +320,72 @@
                 </table>
             </div>
         </section>
+
+        <!-- Promo Tab -->
+        <section id="adminPromoTab" class="tab-panel catalog-stack" hidden>
+            <div id="adminPromoAlert" class="auth-alert" hidden></div>
+
+            <div class="panel-card">
+                <div class="panel-card-header">
+                    <div>
+                        <h2>Tambah Promo</h2>
+                    </div>
+                </div>
+                <form id="addPromoForm" class="inline-form-grid">
+                    <select id="promoGameSelect" name="id_game" class="panel-select" aria-label="Pilih Game Promo">
+                        <option value="">Semua Game</option>
+                    </select>
+                    <input type="text" name="code" class="panel-input" placeholder="Kode Promo" maxlength="30" required />
+                    <select name="discount_type" class="panel-select" aria-label="Tipe Diskon" required>
+                        <option value="percent">Persen (%)</option>
+                        <option value="fixed">Nominal (Rp)</option>
+                    </select>
+                    <input type="number" name="discount_value" class="panel-input" placeholder="Nilai Diskon" min="1" step="any" required />
+                    <input type="number" name="max_discount" class="panel-input" placeholder="Maks. Diskon Rp (opsional)" min="1" step="any" />
+                    <input type="number" name="min_purchase" class="panel-input" placeholder="Min. Belanja Rp (default 0)" min="0" step="any" />
+                    <input type="number" name="quota" class="panel-input" placeholder="Kuota (kosong = tanpa batas)" min="1" step="1" />
+                    <label class="promo-date-field">
+                        <span>Tanggal Mulai</span>
+                        <input type="datetime-local" name="start_at" class="panel-input" required />
+                    </label>
+                    <label class="promo-date-field">
+                        <span>Tanggal Berakhir</span>
+                        <input type="datetime-local" name="end_at" class="panel-input" required />
+                    </label>
+                    <input type="text" name="description" class="panel-input inline-form-full" placeholder="Deskripsi promo (opsional)" maxlength="255" />
+                    <input type="text" name="banner_url" class="panel-input inline-form-full" placeholder="URL Banner Promo" maxlength="255" />
+                    <button type="submit" id="addPromoBtn" class="auth-submit-btn inline-form-full" style="margin-top: 0;">
+                        <i class="bi bi-plus-circle"></i> Tambah Promo
+                    </button>
+                </form>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-card-header">
+                    <div>
+                        <h2>Daftar Promo</h2>
+                    </div>
+                </div>
+                <div class="data-table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Kode Promo</th>
+                                <th>Nilai / Tipe Diskon</th>
+                                <th>Kuota</th>
+                                <th>Digunakan</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminPromoBody">
+                            <tr><td colspan="7" class="empty-table-state">Memuat daftar promo...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
     </main>
 
     <footer class="site-footer" id="bantuan">
@@ -487,6 +556,7 @@
             const catSelect = document.getElementById('prodCategorySelect');
             //iki anyar const
             const catGameSelect = document.getElementById('catGameSelect');
+            const promoGameSelect = document.getElementById('promoGameSelect');
             const alertEl = document.getElementById('adminCatalogAlert');
 
             const [gamesRes, productsRes] = await Promise.all([
@@ -511,6 +581,9 @@
             if (catGameSelect) {
                 catGameSelect.innerHTML = '<option value="">Pilih Game...</option>';
             }
+            if (promoGameSelect) {
+                promoGameSelect.innerHTML = '<option value="">Semua Game</option>';
+            }
             gamesBody.innerHTML = '';
             games.forEach((game) => {
                 if (catGameSelect) {
@@ -518,6 +591,12 @@
                     gameOpt.value = game.id_game;
                     gameOpt.textContent = game.name;
                     catGameSelect.appendChild(gameOpt);
+                }
+                if (promoGameSelect) {
+                    const promoGameOpt = document.createElement('option');
+                    promoGameOpt.value = game.id_game;
+                    promoGameOpt.textContent = game.name;
+                    promoGameSelect.appendChild(promoGameOpt);
                 }
 
                 (game.categories || []).forEach((cat) => {
@@ -1170,6 +1249,123 @@
             }
         });
 
+        //promo fetch
+        async function promoRequest(url, options, btn, successMsg, onSuccess) {
+            const alertEl = document.getElementById('adminPromoAlert');
+            if (btn) btn.disabled = true;
+            try {
+                const res = await authFetch(url, options);
+                const data = await res.json().catch(() => null);
+                if (!res.ok) return showAlert(alertEl, 'error', data?.[0]?.message || `Permintaan gagal (HTTP ${res.status}).`);
+                if (onSuccess) onSuccess();
+                showAlert(alertEl, 'success', data?.[0]?.message || successMsg);
+                await loadPromos();
+            } catch (err) {
+                showAlert(alertEl, 'error', err?.message || 'Tidak dapat terhubung ke server.');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function loadPromos() {
+            const body = document.getElementById('adminPromoBody');
+            const alertEl = document.getElementById('adminPromoAlert');
+            const mk = (tag, props = {}, ...children) => {
+                const node = Object.assign(document.createElement(tag), props);
+                if (children.length) node.append(...children);
+                return node;
+            };
+            const mkBtn = (textContent, onClick) => {
+                const btn = mk('button', { type: 'button', className: 'action-btn', textContent });
+                btn.addEventListener('click', () => onClick(btn));
+                return btn;
+            };
+
+            try {
+                const res = await authFetch('/admin/promos');
+                const data = await res.json().catch(() => null);
+                if (!res.ok) return showAlert(alertEl, 'error', data?.[0]?.message || 'Gagal memuat daftar promo.');
+
+                const promos = data?.[0]?.payload || [];
+                body.innerHTML = '';
+                if (!promos.length) {
+                    return body.appendChild(mk('tr', {}, mk('td', { colSpan: 7, className: 'empty-table-state', textContent: 'Belum ada promo.' })));
+                }
+
+                promos.forEach((promo) => {
+                    const isActive = Number(promo.is_active) === 1;
+                    const codeInput = mk('input', { type: 'text', className: 'panel-input promo-inline-ctrl promo-code-input', maxLength: 30, value: promo.code });
+                    const typeSelect = mk('select', { className: 'panel-select promo-inline-ctrl promo-type-select', innerHTML: '<option value="percent">Persen (%)</option><option value="fixed">Nominal (Rp)</option>' });
+                    typeSelect.value = promo.discount_type;
+                    const valueInput = mk('input', { type: 'number', className: 'panel-input promo-inline-ctrl promo-val-input', min: '1', step: 'any', value: Number(promo.discount_value) });
+                    const quotaInput = mk('input', { type: 'number', className: 'panel-input promo-inline-ctrl promo-quota-input', min: '1', step: '1', placeholder: '∞', value: promo.quota ?? '' });
+
+                    const saveBtn = mkBtn('Simpan', (btn) => {
+                        const rawQuota = quotaInput.value.trim();
+                        const payload = {
+                            code: codeInput.value.trim().toUpperCase(),
+                            discount_type: typeSelect.value,
+                            discount_value: Number(valueInput.value),
+                            quota: rawQuota === '' ? null : Number(rawQuota),
+                        };
+                        const err = !payload.code ? 'Kode promo wajib diisi.'
+                            : (!Number.isFinite(payload.discount_value) || payload.discount_value <= 0) ? 'Nilai diskon harus lebih dari 0.'
+                            : (payload.discount_type === 'percent' && payload.discount_value > 100) ? 'Persentase diskon maksimal 100%.'
+                            : (payload.quota !== null && (!Number.isInteger(payload.quota) || payload.quota < 1)) ? 'Kuota harus bilangan bulat minimal 1 atau dikosongkan.'
+                            : null;
+                        if (err) return showAlert(alertEl, 'error', err);
+                        promoRequest(`/admin/promos/${promo.id_promo}`, { method: 'PATCH', body: JSON.stringify(payload) }, btn, `Promo ${payload.code} diperbarui.`);
+                    });
+
+                    const toggleBtn = mkBtn(isActive ? 'Nonaktifkan' : 'Aktifkan', (btn) =>
+                        promoRequest(`/admin/promos/${promo.id_promo}`, { method: 'PATCH', body: JSON.stringify({ is_active: isActive ? 0 : 1 }) }, btn, `Status promo ${promo.code} diperbarui.`)
+                    );
+
+                    const deleteBtn = mkBtn('Hapus', (btn) => {
+                        if (confirm(`Apakah anda yakin ingin menghapus promo "${promo.code}"?`)) {
+                            promoRequest(`/admin/promos/${promo.id_promo}`, { method: 'DELETE' }, btn, `Promo ${promo.code} berhasil dihapus.`);
+                        }
+                    });
+
+                    body.appendChild(mk('tr', {},
+                        mk('td', { textContent: promo.id_promo }),
+                        mk('td', {}, codeInput, mk('small', { className: 'promo-scope-note', textContent: promo.game_name ? `Game: ${promo.game_name}` : 'Semua Game' })),
+                        mk('td', {}, mk('div', { className: 'promo-inline-row' }, typeSelect, valueInput)),
+                        mk('td', {}, quotaInput),
+                        mk('td', { textContent: Number(promo.used_count || 0) }),
+                        mk('td', {}, mk('span', { className: isActive ? 'payment-status-badge is-paid' : 'payment-status-badge is-failed', textContent: isActive ? 'aktif' : 'nonaktif' })),
+                        mk('td', {}, mk('div', { className: 'promo-inline-row' }, saveBtn, toggleBtn, deleteBtn))
+                    ));
+                });
+            } catch (err) {
+                showAlert(alertEl, 'error', err?.message || 'Tidak dapat terhubung ke server.');
+            }
+        }
+
+        document.getElementById('addPromoForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const fd = new FormData(form);
+            const numOrNull = (key) => (String(fd.get(key) || '').trim() === '' ? null : Number(fd.get(key)));
+            const strOrNull = (key) => String(fd.get(key) || '').trim() || null;
+
+            const payload = {
+                id_game: numOrNull('id_game'),
+                code: String(fd.get('code') || '').trim().toUpperCase(),
+                discount_type: String(fd.get('discount_type') || ''),
+                discount_value: Number(fd.get('discount_value')),
+                max_discount: numOrNull('max_discount'),
+                min_purchase: numOrNull('min_purchase') ?? 0,
+                quota: numOrNull('quota'),
+                start_at: String(fd.get('start_at') || ''),
+                end_at: String(fd.get('end_at') || ''),
+                description: strOrNull('description'),
+                banner_url: strOrNull('banner_url'),
+            };
+
+            await promoRequest('/admin/promos', { method: 'POST', body: JSON.stringify(payload) }, document.getElementById('addPromoBtn'), 'Promo berhasil ditambahkan.', () => form.reset());
+        });
+
         (async () => {
             const user = await getCurrentUser();
             if (!user) {
@@ -1183,7 +1379,7 @@
             currentAdmin = user;
             document.getElementById('adminIdentity').textContent = `Masuk sebagai ${user.username} (${user.email})`;
             await syncNavbarAuth();
-            await Promise.all([loadStats(), loadTransactions(), loadCatalog(), loadUsers()]);
+            await Promise.all([loadStats(), loadTransactions(), loadCatalog(), loadUsers(), loadPromos()]);
         })();
     </script>
 </body>
