@@ -257,6 +257,9 @@
                     <input type="text" id="prodNameInput" class="panel-input" placeholder="Nama Produk (mis. 50 Diamonds)" required />
                     <input type="number" id="prodCostInput" class="panel-input" placeholder="Harga Modal (Rp)" min="0" required />
                     <input type="number" id="prodPriceInput" class="panel-input" placeholder="Harga Jual (Rp)" min="1" required />
+                    <input type="number" id="prodBaseInput" class="panel-input" placeholder="Base Amount" min="0" step="1" />
+                    <input type="number" id="prodBonusInput" class="panel-input" placeholder="Bonus Amount" min="0" step="1" />
+                    <input type="text" id="prodImageInput" class="panel-input" placeholder="URL Gambar Produk" maxlength="255" />
                     <button type="submit" id="addProductBtn" class="auth-submit-btn" style="margin-top: 0;">
                         <i class="bi bi-plus-circle"></i> Tambah Produk
                     </button>
@@ -1235,8 +1238,11 @@
                         id_category: Number(document.getElementById('prodCategorySelect').value),
                         sku_code: document.getElementById('prodSkuInput').value.trim(),
                         name: document.getElementById('prodNameInput').value.trim(),
+                        base_amount: Number(document.getElementById('prodBaseInput').value) || 0,
+                        bonus_amount: Number(document.getElementById('prodBonusInput').value) || 0,
                         cost_price: Number(document.getElementById('prodCostInput').value),
                         price: Number(document.getElementById('prodPriceInput').value),
+                        image_url: document.getElementById('prodImageInput').value.trim() || null,
                     }),
                 });
                 const data = await res.json();
