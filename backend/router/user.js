@@ -457,8 +457,4 @@ router.get('/me/transactions', verifyAuth, async (req, res) => {
     }
 });
 
-<<<<<<< HEAD
 module.exports = router;
-=======
-module.exports = router;
->>>>>>> 95bc5e834597354f47719c88ec7515f73dd1e90e
