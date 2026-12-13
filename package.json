@@ -1,23 +1,4 @@
 {
-<<<<<<< HEAD
-  "name": "imtf-pedia",
-  "version": "1.0.0",
-  "description": "Website Top Up Game IMTF Pedia (Express + Midtrans Core API + RBAC Auth)",
-  "main": "backend/index.js",
-  "scripts": {
-    "start": "node backend/index.js",
-    "dev": "node --watch backend/index.js"
-  },
-  "dependencies": {
-    "bcrypt": "^5.1.1",
-    "cookie-parser": "^1.4.7",
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.7",
-    "express": "^4.22.3",
-    "jsonwebtoken": "^9.0.2",
-    "midtrans-client": "^1.4.3",
-    "mysql2": "^3.26.6"
-=======
   "dependencies": {
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
@@ -38,7 +19,6 @@
   "scripts": {
     "start": "nodemon backend/index.js",
     "test": "echo \"Error: no test specified\" && exit 1"
->>>>>>> 95bc5e834597354f47719c88ec7515f73dd1e90e
   },
   "keywords": [],
   "author": "",
