@@ -1,7 +1,7 @@
 CREATE DATABASE IF NOT EXISTS `imtfpedia` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 
 USE `imtfpedia`;
-CREATE TABLE `games` (
+CREATE TABLE IF NOT EXISTS `games` (
   `id_game` int(11) NOT NULL,
   `name` varchar(100) NOT NULL,
   `slug` varchar(100) NOT NULL,
@@ -22,7 +22,7 @@ INSERT INTO `games` (`id_game`, `name`, `slug`, `publisher`, `description`, `cur
 (1, 'Mobile Legends: Bang Bang', 'mobile-legends', 'Moonton', NULL, 'Diamonds', 'User ID', 1, 'https://cdn1.codashop.com/S/content/mobile/images/product-tiles/MLBB-2025-tiles-178x178.jpg', 'https://res.cloudinary.com/h2lxhoji/image/upload/f_auto,q_auto/WhatsApp_Image_2026-12-13_at_03.23.02_1', 1, '2026-11-20 15:32:29', '2026-11-26 20:54:35', 'ml'),
 (2, 'Free Fire', 'free-fire', 'Garena', NULL, 'Diamonds', 'Player ID', 0, 'https://cdn1.codashop.com/S/content/mobile/images/product-tiles/Free_Fire_Lapak_178x178.png', 'https://res.cloudinary.com/h2lxhoji/image/upload/f_auto,q_auto/WhatsApp_Image_2026-12-13_at_03.23.02_2', 1, '2026-11-20 15:32:29', '2026-11-26 20:54:51', 'ff');
 
-CREATE TABLE `payments` (
+CREATE TABLE IF NOT EXISTS `payments` (
   `id_payment` bigint(20) NOT NULL,
   `id_transaction` bigint(20) NOT NULL,
   `gateway` varchar(30) NOT NULL,
@@ -39,7 +39,7 @@ CREATE TABLE `payments` (
   `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `payment_methods` (
+CREATE TABLE IF NOT EXISTS `payment_methods` (
   `id_payment_method` int(11) NOT NULL,
   `code` varchar(30) NOT NULL,
   `name` varchar(50) NOT NULL,
@@ -63,7 +63,7 @@ INSERT INTO `payment_methods` (`id_payment_method`, `code`, `name`, `type`, `log
 (7, 'bri_va', 'BRI Virtual Account', 'virtual_account', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/BRI_2025_%28with_full_name%29.svg/3840px-BRI_2025_%28with_full_name%29.svg.png?utm_source=id.wikipedia.org&utm_campaign=index&utm_content=thumbnail', 4000.00, 0.00, 10000.00, 10000000.00, 1, 9),
 (8, 'mandiri_va', 'Mandiri Virtual Account', 'virtual_account', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Bank_Mandiri_logo_2016.svg/3840px-Bank_Mandiri_logo_2016.svg.png?utm_source=id.wikipedia.org&utm_campaign=index&utm_content=thumbnail', 4000.00, 0.00, 10000.00, 10000000.00, 1, 10);
 
-CREATE TABLE `products` (
+CREATE TABLE IF NOT EXISTS `products` (
   `id_product` int(11) NOT NULL,
   `id_category` int(11) NOT NULL,
   `sku_code` varchar(50) NOT NULL,
@@ -109,7 +109,7 @@ INSERT INTO `products` (`id_product`, `id_category`, `sku_code`, `name`, `base_a
 (27, 4, 'FFMM', 'Membership Mingguan', 0, 0, 28000.00, 30000.00, 'https://imgop.itemku.com/?url=https%3A%2F%2Fd1x91p7vw3vuq8.cloudfront.net%2Fitem-type%2F2025327%2F7b2rw7owcfcuej82slth4m.svg&w=48&q=75', 1, 1, '2026-11-20 15:32:29', '2026-11-23 20:18:43'),
 (28, 4, 'FFMB', 'Membership Bulanan', 0, 0, 84000.00, 90000.00, 'https://imgop.itemku.com/?url=https%3A%2F%2Fd1x91p7vw3vuq8.cloudfront.net%2Fitem-type%2F2025327%2F908dvyro6t7g6fidmob83m.svg&w=48&q=75', 1, 2, '2026-11-20 15:32:29', '2026-11-23 20:19:10');
 
-CREATE TABLE `product_categories` (
+CREATE TABLE IF NOT EXISTS `product_categories` (
   `id_category` int(11) NOT NULL,
   `id_game` int(11) NOT NULL,
   `name` varchar(50) NOT NULL,
@@ -122,7 +122,7 @@ INSERT INTO `product_categories` (`id_category`, `id_game`, `name`, `sort_order`
 (3, 2, 'Diamonds', 1),
 (4, 2, 'Membership', 2);
 
-CREATE TABLE `promos` (
+CREATE TABLE IF NOT EXISTS `promos` (
   `id_promo` int(11) NOT NULL,
   `id_game` int(11) DEFAULT NULL,
   `code` varchar(30) NOT NULL,
@@ -143,7 +143,7 @@ INSERT INTO `promos` (`id_promo`, `id_game`, `code`, `banner_url`, `description`
 (1, NULL, 'HEMAT10', 'https://res.cloudinary.com/h2lxhoji/image/upload/f_auto,q_auto/WhatsApp_Image_2026-12-13_at_03.23.02', 'Diskon 10% semua game, maks. Rp10.000', 'percent', 10.00, 10000.00, 50000.00, 1000, 0, '2026-11-01 00:00:00', '2026-12-31 23:59:59', 1),
 (2, 1, 'MLBB5K', 'https://res.cloudinary.com/h2lxhoji/image/upload/f_auto,q_auto/WhatsApp_Image_2026-12-13_at_03.23.01', 'Potongan Rp5.000 khusus Mobile Legends', 'fixed', 5000.00, NULL, 80000.00, 500, 0, '2026-11-01 00:00:00', '2026-12-31 23:59:59', 1);
 
-CREATE TABLE `transactions` (
+CREATE TABLE IF NOT EXISTS `transactions` (
   `id_transaction` bigint(20) NOT NULL,
   `nomor_invoice` varchar(30) NOT NULL,
   `id_user` int(11) DEFAULT NULL,
@@ -166,7 +166,7 @@ CREATE TABLE `transactions` (
   `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ;
 
-CREATE TABLE `users` (
+CREATE TABLE IF NOT EXISTS `users` (
   `id_user` int(11) NOT NULL,
   `email` varchar(80) NOT NULL,
   `username` varchar(20) NOT NULL,
@@ -177,7 +177,7 @@ CREATE TABLE `users` (
   `tgl_update` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE refresh_tokens (
+CREATE TABLE IF NOT EXISTS refresh_tokens (
     id_token INT AUTO_INCREMENT PRIMARY KEY,
     id_user INT NOT NULL,
     token VARCHAR(512) NOT NULL,
