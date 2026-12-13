@@ -1817,9 +1817,13 @@ select {
   background: var(--dark-steel);
 }
 
+<<<<<<< HEAD
+/* panel admin, dashboard  */
+=======
 /* =========================================================
    AUTH, DASHBOARD & ADMIN PANEL (GRAPHITE & REFINED CRIMSON)
    ========================================================= */
+>>>>>>> 95bc5e834597354f47719c88ec7515f73dd1e90e
 .auth-page {
   min-height: calc(100vh - 150px);
   display: grid;
@@ -2073,7 +2077,10 @@ select {
 
 .profile-meta h1 {
   margin: 2px 0 4px;
+<<<<<<< HEAD
+=======
   color: var(--dark-text);
+>>>>>>> 95bc5e834597354f47719c88ec7515f73dd1e90e
   font-size: 22px;
   font-weight: 800;
   display: flex;
@@ -2325,11 +2332,14 @@ select {
   border-color: var(--crimson);
 }
 
+<<<<<<< HEAD
+=======
 .action-btn + .action-btn {
   margin-left: 8px;
 }
 
 
+>>>>>>> 95bc5e834597354f47719c88ec7515f73dd1e90e
 .action-btn {
   display: inline-flex;
   align-items: center;
@@ -2783,4 +2793,8 @@ select {
   .payment-grid {
     grid-template-columns: 1fr;
   }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> 95bc5e834597354f47719c88ec7515f73dd1e90e
