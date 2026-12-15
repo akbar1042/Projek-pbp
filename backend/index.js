@@ -36,7 +36,12 @@ const PORT = process.env.PORT || 3000;
 
 app.disable('x-powered-by');
 
-const rawTrustProxy = String(process.env.TRUST_PROXY || '0').trim().toLowerCase();
+const rawTrustProxyEnv = process.env.TRUST_PROXY;
+const rawTrustProxy = (
+    rawTrustProxyEnv !== undefined && String(rawTrustProxyEnv).trim() !== ''
+        ? String(rawTrustProxyEnv)
+        : (process.env.VERCEL === '1' ? '1' : '0')
+).trim().toLowerCase();
 if (rawTrustProxy === 'true') {
     app.set('trust proxy', true);
 } else if (/^\d+$/.test(rawTrustProxy) && Number(rawTrustProxy) > 0) {
@@ -87,6 +92,10 @@ app.use((err, req, res, next) => {
     return response(500, null, 'Terjadi kesalahan di server', res);
 });
 
-app.listen(PORT, () => {
-    console.log(`Server berjalan di http://localhost:${PORT}`);
-});
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(`Server berjalan di http://localhost:${PORT}`);
+    });
+}
+
+module.exports = app;

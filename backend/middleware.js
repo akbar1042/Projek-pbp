@@ -24,6 +24,16 @@ function getAllowedOrigins() {
         });
     }
 
+    if (process.env.VERCEL_URL) {
+        const host = normalizeOrigin(process.env.VERCEL_URL).replace(/^https?:\/\//i, '');
+        if (host) origins.add(`https://${host}`);
+    }
+
+    if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+        const prodHost = normalizeOrigin(process.env.VERCEL_PROJECT_PRODUCTION_URL).replace(/^https?:\/\//i, '');
+        if (prodHost) origins.add(`https://${prodHost}`);
+    }
+
     return Array.from(origins);
 }
 
