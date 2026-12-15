@@ -89,7 +89,7 @@
                 </a>
                 <p>Tempat untuk memenuhi kebutuhan top up game favoritmu dengan alur yang praktis.</p>
             </div>
-            <div class="footer-column"><h3>Peta Situs</h3><a href="/landing.html">Beranda</a><a href="#games">Daftar Game</a><a href="/login.html">Masuk</a><a href="/register.html">Daftar</a></div>
+            <div class="footer-column"><h3>Peta Situs</h3><a href="/landing.html">Beranda</a><a href="/landing.html#games">Daftar Game</a><a href="/login.html">Masuk</a><a href="/register.html">Daftar</a></div>
             <div class="footer-column"><h3>Dukungan</h3><a href="mailto:jaroyr3@gmail.com">Email</a><a href="https://www.instagram.com/itsmuazz?cnvx=MWpxNDV4bXFuYno4Yg%3D%3D&utm_source=qr">Instagram</a><a href="https://wa.me/6281212570965?s=p">WhatsApp</a></div>
             <div class="footer-column"><h3>Legalitas</h3><a href="/policy.html">Kebijakan Privasi</a><a href="/policy.html">Syarat dan Ketentuan</a></div>
         </div>
@@ -123,8 +123,15 @@
         function getSafeRedirect() {
             const params = new URLSearchParams(window.location.search);
             const raw = params.get('redirect');
-            if (raw && raw.startsWith('/') && !raw.startsWith('//')) {
-                return raw;
+            if (raw && raw.startsWith('/') && !raw.startsWith('//') && !raw.startsWith('/\\')) {
+                try {
+                    const parsed = new URL(raw, window.location.origin);
+                    if (parsed.origin === window.location.origin) {
+                        return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+                    }
+                } catch {
+                    // Fallback to default
+                }
             }
             return '/dashboard.html';
         }

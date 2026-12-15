@@ -60,7 +60,7 @@ router.get('/banners', async (req, res) => {
 
     } catch (err) {
         console.error('Landing banners error:', err.message);
-        return response(500, '', err.message, res);
+        return response(500, null, 'Gagal memuat banner landing page', res);
     }
 });
 

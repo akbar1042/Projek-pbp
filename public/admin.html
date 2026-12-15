@@ -159,7 +159,7 @@
                     <input type="text" id="gameCategoryInput" name="default_category" class="panel-input" placeholder="Kategori Awal (default: Diamonds)" maxlength="50" />
                     <input type="text" id="gameCurrencyInput" name="currency_name" class="panel-input" placeholder="Mata Uang (default: Diamonds)" maxlength="50" />
                     <input type="text" id="gameUserIdLabelInput" name="user_id_label" class="panel-input" placeholder="Label ID Akun" maxlength="50" />
-                    <input type="text" id="gameApiCodeInput" name="api_code" class="panel-input" placeholder="api_code" maxlength="200" />
+                    <input type="text" id="gameApiCodeInput" name="api_code" class="panel-input" placeholder="api_code" maxlength="20" />
                     <select id="gameRequiresZoneSelect" name="requires_zone_id" class="panel-select">
                         <option value="0">Zone ID: Tidak Perlu</option>
                         <option value="1">Zone ID: Wajib Diisi</option>
@@ -400,7 +400,7 @@
                 </a>
                 <p>Tempat untuk memenuhi kebutuhan top up game favoritmu dengan alur yang praktis.</p>
             </div>
-            <div class="footer-column"><h3>Peta Situs</h3><a href="/landing.html">Beranda</a><a href="#games">Daftar Game</a><a href="/login.html">Masuk</a><a href="/register.html">Daftar</a></div>
+            <div class="footer-column"><h3>Peta Situs</h3><a href="/landing.html">Beranda</a><a href="/landing.html#games">Daftar Game</a><a href="/login.html">Masuk</a><a href="/register.html">Daftar</a></div>
             <div class="footer-column"><h3>Dukungan</h3><a href="mailto:jaroyr3@gmail.com">Email</a><a href="https://www.instagram.com/itsmuazz?cnvx=MWpxNDV4bXFuYno4Yg%3D%3D&utm_source=qr">Instagram</a><a href="https://wa.me/6281212570965?s=p">WhatsApp</a></div>
             <div class="footer-column"><h3>Legalitas</h3><a href="/policy.html">Kebijakan Privasi</a><a href="/policy.html">Syarat dan Ketentuan</a></div>
         </div>
@@ -676,7 +676,7 @@
                         await Promise.all([loadCatalog(), loadStats()]);
                     } catch (error) {
                         console.log('Error: ', error.message);
-                        showAlert(alertEl, 'error', `Status game ${game.name} gagal dihapus`)
+                        showAlert(alertEl, 'error', error.message || `Status game ${game.name} gagal dihapus`);
                     } finally{
                         deleteBtn.disabled = false;
                     }
@@ -904,7 +904,7 @@
                 deletePriceBtn.type = 'button';
                 deletePriceBtn.className = 'action-btn';
                 deletePriceBtn.textContent = 'Hapus Produk';
-                deletePriceBtn.addEventListener('click', async(req, res)=>{
+                deletePriceBtn.addEventListener('click', async () => {
                     const yakin = confirm('Apakah anda yakin ingin menghapus item product?');
                     if(!yakin) return;
 
@@ -927,7 +927,7 @@
                         await Promise.all([loadCatalog(), loadStats()]);
                     } catch (error) {
                         console.log('Error: ', error.message);
-                        showAlert(alertEl, 'error', `Status produk ${prod.name} gagal dihapus`)
+                        showAlert(alertEl, 'error', error.message || `Status produk ${prod.name} gagal dihapus`);
                     }finally{
                         deletePriceBtn.disabled = false;
                     }
@@ -1010,7 +1010,7 @@
                         await loadUsers();
                     } catch (error) {
                         console.log('Error: ', error.message);
-                        showAlert(alertEl, 'error', `Status user ${u.username} gagal dihapus`)
+                        showAlert(alertEl, 'error', error.message || `Status user ${u.username} gagal dihapus`);
                     } finally{
                         deleteUserBtn.disabled = false;
                     }
@@ -1026,13 +1026,19 @@
                 }
                 toggleRoleBtn.addEventListener('click', async () => {
                     toggleRoleBtn.disabled = true;
-                    const patchRes = await authFetch(`/admin/users/${u.id_user}/role`, {
-                        method: 'PATCH',
-                        body: JSON.stringify({ role: targetRole }),
-                    });
-                    const patchData = await patchRes.json();
-                    showAlert(alertEl, patchRes.ok ? 'success' : 'error', patchData?.[0]?.message || 'Role diperbarui.');
-                    if (patchRes.ok) await loadUsers();
+                    try {
+                        const patchRes = await authFetch(`/admin/users/${u.id_user}/role`, {
+                            method: 'PATCH',
+                            body: JSON.stringify({ role: targetRole }),
+                        });
+                        const patchData = await patchRes.json();
+                        showAlert(alertEl, patchRes.ok ? 'success' : 'error', patchData?.[0]?.message || 'Role diperbarui.');
+                        if (patchRes.ok) await loadUsers();
+                    } catch (error) {
+                        showAlert(alertEl, 'error', error?.message || 'Gagal memperbarui role pengguna.');
+                    } finally {
+                        toggleRoleBtn.disabled = false;
+                    }
                 });
                 tdAct.append(toggleRoleBtn, deleteUserBtn);
 
@@ -1048,6 +1054,14 @@
                 btn.classList.add('active');
                 document.getElementById(btn.dataset.tab).hidden = false;
             });
+        });
+
+        document.getElementById('searchForm')?.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const q = document.getElementById('searchInput')?.value?.trim() || '';
+            window.location.href = q
+                ? `/landing.html?q=${encodeURIComponent(q)}#games`
+                : '/landing.html#games';
         });
 
         document.getElementById('logoutBtn').addEventListener('click', handleLogout);

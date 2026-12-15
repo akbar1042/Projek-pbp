@@ -11,14 +11,28 @@ const isProduction = process.env.IS_PRODUCTION === 'true';
 const cookieOptions = {
     httpOnly: true,
     secure: isProduction,
-    sameSite: isProduction ? 'none' : 'lax',
+    sameSite: process.env.COOKIE_SAMESITE || 'lax',
     path: '/',
 };
+
+const DUMMY_BCRYPT_HASH = '$2b$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi';
 
 const authRateLimiter = createRateLimiter({
     windowMs: 15 * 60 * 1000,
     max: 25,
     message: "Terlalu banyak percobaan autentikasi. Coba lagi beberapa menit lagi.",
+});
+
+const refreshRateLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    max: 60,
+    message: "Terlalu banyak permintaan pembaruan sesi. Coba lagi nanti.",
+});
+
+const sensitiveActionLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    max: 15,
+    message: "Terlalu banyak percobaan perubahan akun. Coba lagi beberapa menit lagi.",
 });
 
 const hashToken = (token) => {
@@ -157,8 +171,9 @@ router.post('/login', checkOrigin, authRateLimiter, async (req, res) => {
 
         const [rows] = await db.execute(sql, [cleanId.toLowerCase(), cleanId]);
         const user = rows[0];
+        const passwordValid = await bcrypt.compare(password, user ? user.password_hash : DUMMY_BCRYPT_HASH);
 
-        if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+        if (!user || !passwordValid) {
             return response(401, null, "Email/username atau password salah", res);
         }
 
@@ -186,16 +201,19 @@ router.post('/login', checkOrigin, authRateLimiter, async (req, res) => {
 });
 
 // REFRESH TOKEN ROTATION (POST, dengan Reuse Detection)
-router.post('/refresh', checkOrigin, async (req, res) => {
+router.post('/refresh', checkOrigin, refreshRateLimiter, async (req, res) => {
     const oldRefreshToken = req.cookies?.refreshToken;
     if (!oldRefreshToken) {
         return response(401, null, "Tidak ada refresh token", res);
     }
 
+    const conn = await db.getConnection();
     try {
+        await conn.beginTransaction();
+
         const oldTokenHash = hashToken(oldRefreshToken);
-        const [rows] = await db.execute(
-            'SELECT id_token, id_user, expires_at FROM refresh_tokens WHERE token = ? LIMIT 1',
+        const [rows] = await conn.execute(
+            'SELECT id_token, id_user, expires_at FROM refresh_tokens WHERE token = ? LIMIT 1 FOR UPDATE',
             [oldTokenHash]
         );
         const storedToken = rows[0];
@@ -204,17 +222,19 @@ router.post('/refresh', checkOrigin, async (req, res) => {
             try {
                 const decoded = jwt.verify(oldRefreshToken, process.env.REFRESH_TOKEN);
                 if (decoded?.id_user) {
-                    await db.execute('DELETE FROM refresh_tokens WHERE id_user = ?', [decoded.id_user]);
+                    await conn.execute('DELETE FROM refresh_tokens WHERE id_user = ?', [decoded.id_user]);
                 }
             } catch {
                 // Token tidak valid atau expired
             }
+            await conn.commit();
             clearAuthCookies(res);
             return response(403, null, "Indikasi pencurian token. Silakan login kembali", res);
         }
 
         if (new Date(storedToken.expires_at) <= new Date()) {
-            await db.execute('DELETE FROM refresh_tokens WHERE id_token = ?', [storedToken.id_token]);
+            await conn.execute('DELETE FROM refresh_tokens WHERE id_token = ?', [storedToken.id_token]);
+            await conn.commit();
             clearAuthCookies(res);
             return response(401, null, "Refresh token telah kadaluarsa", res);
         }
@@ -222,14 +242,15 @@ router.post('/refresh', checkOrigin, async (req, res) => {
         const decoded = jwt.verify(oldRefreshToken, process.env.REFRESH_TOKEN);
 
         // Hapus hanya token sesi yang dirotasi agar sesi device lain tetap aktif
-        await db.execute('DELETE FROM refresh_tokens WHERE id_token = ?', [storedToken.id_token]);
+        await conn.execute('DELETE FROM refresh_tokens WHERE id_token = ?', [storedToken.id_token]);
 
-        const [users] = await db.execute(
+        const [users] = await conn.execute(
             'SELECT id_user, email, username, no_hp AS phone, role, tgl_buat AS created_at FROM users WHERE id_user = ? LIMIT 1',
             [decoded.id_user]
         );
 
         if (users.length === 0) {
+            await conn.commit();
             clearAuthCookies(res);
             return response(401, null, "Pengguna tidak ditemukan", res);
         }
@@ -238,17 +259,21 @@ router.post('/refresh', checkOrigin, async (req, res) => {
         const newTokenHash = hashToken(newRefreshToken);
         const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
-        await db.execute(
+        await conn.execute(
             `INSERT INTO refresh_tokens (id_user, token, expires_at)
              VALUES (?, ?, ?)`,
             [users[0].id_user, newTokenHash, expiresAt]
         );
 
+        await conn.commit();
         setAuthCookies(res, accessToken, newRefreshToken);
         return response(200, sanitizeUser(users[0]), "Token telah diperbarui", res);
     } catch (error) {
+        await conn.rollback();
         clearAuthCookies(res);
         return response(401, null, "Refresh token tidak valid atau telah kadaluarsa", res);
+    } finally {
+        conn.release();
     }
 });
 
@@ -287,7 +312,7 @@ router.get('/me', verifyAuth, async (req, res) => {
 });
 
 // UPDATE PROFIL (username & nomor HP dengan konfirmasi password)
-router.patch('/me', verifyAuth, checkOrigin, async (req, res) => {
+router.patch('/me', verifyAuth, checkOrigin, sensitiveActionLimiter, async (req, res) => {
     try {
         const id = req.user.id_user;
         const { username, phone, password } = req.body || {};
@@ -348,7 +373,7 @@ router.patch('/me', verifyAuth, checkOrigin, async (req, res) => {
 });
 
 // GANTI PASSWORD
-router.patch('/me/password', verifyAuth, checkOrigin, async (req, res) => {
+router.patch('/me/password', verifyAuth, checkOrigin, sensitiveActionLimiter, async (req, res) => {
     try {
         const id = req.user.id_user;
         const { passwordLama, passwordBaru } = req.body || {};

@@ -2,18 +2,48 @@ const API_BASE = '/api';
 const USERS_API = '/api/users';
 
 let refreshPromise = null;
+const LAST_REFRESH_KEY = 'imtfpedia_last_refresh_at';
+
+async function executeRefreshRequest() {
+    try {
+        const lastRefresh = Number(localStorage.getItem(LAST_REFRESH_KEY) || 0);
+        if (Date.now() - lastRefresh < 5000) {
+            return true;
+        }
+    } catch {
+        // Ignore storage errors (e.g. private mode)
+    }
+
+    try {
+        const res = await fetch(`${USERS_API}/refresh`, {
+            method: 'POST',
+            credentials: 'include',
+        });
+        if (res.ok) {
+            try {
+                localStorage.setItem(LAST_REFRESH_KEY, String(Date.now()));
+            } catch {
+                // Ignore storage errors
+            }
+        }
+        return res.ok;
+    } catch {
+        return false;
+    }
+}
 
 async function refreshSession() {
     if (!refreshPromise) {
-        refreshPromise = fetch(`${USERS_API}/refresh`, {
-            method: 'POST',
-            credentials: 'include',
-        })
-            .then((res) => res.ok)
-            .catch(() => false)
-            .finally(() => {
-                refreshPromise = null;
-            });
+        const runRefresh = async () => {
+            if (typeof navigator !== 'undefined' && navigator.locks && typeof navigator.locks.request === 'function') {
+                return navigator.locks.request('imtfpedia_refresh_lock', executeRefreshRequest);
+            }
+            return executeRefreshRequest();
+        };
+
+        refreshPromise = runRefresh().finally(() => {
+            refreshPromise = null;
+        });
     }
     return refreshPromise;
 }

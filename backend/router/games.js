@@ -1,23 +1,46 @@
 const router = require('express').Router();
 const response = require('../utils');
 const db = require('../connection');
+const { createRateLimiter } = require('../middleware');
+
+const cekAkunLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    max: 30,
+    message: 'Terlalu banyak permintaan cek akun, coba lagi nanti',
+});
+
+const cekPromoLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    max: 30,
+    message: 'Terlalu banyak permintaan cek promo, coba lagi nanti',
+});
 
 router.get('/', async (req, res) => {
     try {
         const [fields] = await db.execute('SELECT id_game, name, publisher, slug, thumbnail_url FROM games WHERE is_active = 1');
 
-        response(201, fields, "Tabel games", res);
+        return response(200, fields, "Tabel games", res);
     } catch (err) {
-        response(500, '', err.message, res);
+        console.error('Get games error:', err.message);
+        return response(500, null, "Gagal memuat daftar game", res);
     }
-})
+});
 
-router.get('/cek-akun', async (req, res) => {
+router.get('/cek-akun', cekAkunLimiter, async (req, res) => {
     try {
         const { code, id, zone } = req.query;
 
         if (!code || !id) {
             return response(400, { success: false }, 'Parameter code dan id wajib diisi', res);
+        }
+
+        const cleanCode = String(code).trim();
+        const [validGameRows] = await db.execute(
+            'SELECT api_code FROM games WHERE api_code = ? AND is_active = 1 LIMIT 1',
+            [cleanCode]
+        );
+        if (validGameRows.length === 0) {
+            return response(400, { success: false }, 'Kode game tidak valid atau tidak aktif', res);
         }
 
         const params = new URLSearchParams({
@@ -30,12 +53,13 @@ router.get('/cek-akun', async (req, res) => {
             params.set('server', cleanZone);
         }
 
-        const apiUrl = `https://api.isan.eu.org/nickname/${encodeURIComponent(String(code).trim())}?${params.toString()}`;
+        const apiUrl = `https://api.isan.eu.org/nickname/${encodeURIComponent(validGameRows[0].api_code)}?${params.toString()}`;
         const apiRes = await fetch(apiUrl, {
             headers: {
                 Accept: 'application/json',
                 'User-Agent': 'Mozilla/5.0',
             },
+            signal: AbortSignal.timeout(5000),
         });
 
         const rawText = await apiRes.text();
@@ -59,11 +83,15 @@ router.get('/cek-akun', async (req, res) => {
             message: data?.message || 'Akun tidak ditemukan',
         }, 'Akun tidak ditemukan', res);
     } catch (err) {
-        response(500, { success: false }, err.message, res);
+        console.error('Cek akun error:', err.message);
+        if (err.name === 'TimeoutError' || err.name === 'AbortError') {
+            return response(504, { success: false }, 'Server validasi akun sedang lambat, silakan coba lagi', res);
+        }
+        return response(500, { success: false }, 'Gagal memvalidasi akun game', res);
     }
 });
 
-router.get('/cek-promo', async (req, res) => {
+router.get('/cek-promo', cekPromoLimiter, async (req, res) => {
     try {
         const { code, gameId, subtotal } = req.query;
         const cleanCode = code !== undefined && code !== null ? String(code).trim() : '';
@@ -125,13 +153,17 @@ router.get('/cek-promo', async (req, res) => {
         }, 'Promo valid', res);
     } catch (err) {
         console.error('Cek promo error:', err.message);
-        return response(500, null, err.message, res);
+        return response(500, null, 'Gagal memeriksa kode promo', res);
     }
 });
 
 router.get('/:id', async (req, res) => {
     try {
-        const { id } = req.params;
+        const gameId = Number(req.params.id);
+        if (!Number.isInteger(gameId) || gameId <= 0) {
+            return response(400, null, 'ID game tidak valid', res);
+        }
+
         const [judul] = await db.execute(`
             SELECT 
             name, 
@@ -142,46 +174,41 @@ router.get('/:id', async (req, res) => {
             api_code
             FROM games 
             WHERE is_active = 1
-            AND id_game = ?`, [id]
+            AND id_game = ?`, [gameId]
         );
+
+        if (judul.length === 0) {
+            return response(404, null, 'Game tidak ditemukan', res);
+        }
 
         const [kategori] = await db.execute(`
-                                            SELECT 
-                                            p.id_product,
-                                            pc.id_game,
-                                            pc.id_category,
-                                            pc.name AS nama_kategori, 
-                                            g.id_game, 
-                                            g.name AS nama_game,  
-                                            g.thumbnail_url,
-                                            p.id_category,
-                                            p.name AS nama_produk,
-                                            p.sku_code,
-                                            p.base_amount,
-                                            p.bonus_amount,
-                                            p.price,
-                                            p.sort_order,
-                                            p.image_url,
-                                            p.is_active AS isAktifproduk
-                                            FROM product_categories pc
-                                            INNER JOIN games g
-                                            ON pc.id_game = g.id_game 
-                                            INNER JOIN products p
-                                            on pc.id_category = p.id_category
-                                            WHERE g.id_game = ? AND p.is_active = 1
-                                            ORDER BY pc.sort_order DESC, p.sort_order ASC`, [id]
+            SELECT 
+                p.id_product,
+                pc.id_game,
+                pc.id_category,
+                pc.name AS nama_kategori, 
+                g.id_game, 
+                g.name AS nama_game,  
+                g.thumbnail_url,
+                p.id_category,
+                p.name AS nama_produk,
+                p.sku_code,
+                p.base_amount,
+                p.bonus_amount,
+                p.price,
+                p.sort_order,
+                p.image_url,
+                p.is_active AS isAktifproduk
+            FROM product_categories pc
+            INNER JOIN games g
+            ON pc.id_game = g.id_game 
+            INNER JOIN products p
+            ON pc.id_category = p.id_category
+            WHERE g.id_game = ? AND p.is_active = 1
+            ORDER BY pc.sort_order ASC, p.sort_order ASC`, [gameId]
         );
 
-        const hasil = []
-
-        for (const product of judul) {
-            hasil.push(product)
-        }
-
-
-        if (kategori.length === 0) {
-            return response(404, '', 'Game atau kategori tidak ditemukan', res);
-        }
+        const hasil = [judul[0]];
 
         for (const product of kategori) {
             hasil.push({
@@ -192,15 +219,15 @@ router.get('/:id', async (req, res) => {
                 base_amount: product.base_amount,
                 bonus_amount: product.bonus_amount,
                 harga: product.price,
-                url: product.image_url
-            })
+                url: product.image_url,
+            });
         }
 
-        response(200, hasil, "Products", res);
-
+        return response(200, hasil, "Products", res);
     } catch (err) {
-        response(500, '', err.message, res);
+        console.error('Get game detail error:', err.message);
+        return response(500, null, "Gagal memuat detail game", res);
     }
-})
+});
 
 module.exports = router;

@@ -1,12 +1,77 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0B0D10">
-    <title>Document</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0B0D10" />
+    <title>Pembayaran Selesai | IMTF Pedia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
-    <h1>Suwon wes tuku bos</h1>
+    <header class="site-header">
+        <nav class="navbar container">
+            <a class="brand" href="/landing.html" aria-label="IMTF Pedia Beranda">
+                <span class="brand-mark"><img src="/assets/logo.png" alt="Logo" /></span>
+                <span>IMTF<span class="brand-accent">PEDIA</span></span>
+            </a>
+
+            <div class="nav-links">
+                <a class="nav-link" href="/landing.html">Beranda</a>
+                <a class="nav-link" href="/landing.html#games">Daftar Game</a>
+                <a class="nav-link" href="/policy.html">Legalitas</a>
+            </div>
+
+            <a class="login-btn" href="/login.html"><i class="bi bi-person"></i> Login</a>
+        </nav>
+    </header>
+
+    <main class="auth-page">
+        <section class="auth-card" aria-labelledby="thanksTitle">
+            <div class="payment-success">
+                <div class="payment-success-icon">
+                    <i class="bi bi-check-lg"></i>
+                </div>
+                <span class="section-kicker">KONFIRMASI PEMBAYARAN</span>
+                <h1 id="thanksTitle">Terima Kasih Atas Pesananmu!</h1>
+                <p>
+                    Pembayaran kamu sedang diverifikasi oleh sistem. Jika transaksi berhasil, pesanan akan segera diproses.
+                </p>
+            </div>
+
+            <div class="auth-form" style="margin-top: 20px;">
+                <a class="auth-submit-btn" href="/dashboard.html" style="text-decoration: none; justify-content: center;">
+                    <i class="bi bi-receipt-cutoff"></i> Cek Riwayat Transaksi
+                </a>
+                <a class="payment-secondary-btn" href="/landing.html" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+                    <i class="bi bi-house"></i> Kembali ke Beranda
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer" id="bantuan">
+        <div class="container footer-main">
+            <div class="footer-about">
+                <a class="brand" href="/landing.html">
+                    <span class="brand-mark"><img src="/assets/logo.png" alt="Logo" /></span>
+                    <span>IMTF<span class="brand-accent">PEDIA</span></span>
+                </a>
+                <p>Tempat untuk memenuhi kebutuhan top up game favoritmu dengan alur yang praktis.</p>
+            </div>
+            <div class="footer-column"><h3>Peta Situs</h3><a href="/landing.html">Beranda</a><a href="/landing.html#games">Daftar Game</a><a href="/login.html">Masuk</a><a href="/register.html">Daftar</a></div>
+            <div class="footer-column"><h3>Dukungan</h3><a href="mailto:jaroyr3@gmail.com">Email</a><a href="https://www.instagram.com/itsmuazz?cnvx=MWpxNDV4bXFuYno4Yg%3D%3D&utm_source=qr">Instagram</a><a href="https://wa.me/6281212570965?s=p">WhatsApp</a></div>
+            <div class="footer-column"><h3>Legalitas</h3><a href="/policy.html#privacy">Kebijakan Privasi</a><a href="/policy.html#terms">Syarat dan Ketentuan</a></div>
+        </div>
+        <div class="footer-bottom"><div class="container">© 2026 IMTF Pedia. Semua hak dilindungi.</div></div>
+    </footer>
+
+    <script src="/auth.js"></script>
+    <script>
+        syncNavbarAuth();
+    </script>
 </body>
 </html>

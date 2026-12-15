@@ -23,9 +23,10 @@ router.get('/', async (req, res) => {
             })
         }
 
-        response(200, hasil, "Payment Methods", res);
+        return response(200, hasil, "Payment Methods", res);
     } catch (err) {
-        response(500, '', err.message, res);
+        console.error('Payment methods error:', err.message);
+        return response(500, null, "Gagal memuat metode pembayaran", res);
     }
 })
 

@@ -203,7 +203,6 @@
 
             </div>
         </section>
-        </section>
 
         <!-- <section class="section container why-section">
             <div class="section-heading"><div>
@@ -294,6 +293,11 @@
             emptyGames.hidden = visible !== 0;
         }
 
+        const initialQuery = new URLSearchParams(window.location.search).get('q');
+        if (initialQuery) {
+            searchInput.value = initialQuery;
+        }
+
         searchForm.addEventListener('submit', event => {
             event.preventDefault();
             filterGames();
@@ -352,14 +356,16 @@
         let currentHeroSlide = 0;
         let isHeroMoving = false;
 
-        function moveHero(direction) {
-            if (isHeroMoving || heroSlides.length < 2) return;
+        function goToHeroSlide(targetIndex, explicitDirection = null) {
+            if (isHeroMoving || heroSlides.length < 2 || targetIndex === currentHeroSlide) return;
 
             isHeroMoving = true;
 
+            const direction = explicitDirection !== null
+                ? explicitDirection
+                : (targetIndex > currentHeroSlide ? 1 : -1);
             const oldSlide = heroSlides[currentHeroSlide];
-            const nextIndex = (currentHeroSlide + direction + heroSlides.length) % heroSlides.length;
-            const newSlide = heroSlides[nextIndex];
+            const newSlide = heroSlides[targetIndex];
 
             newSlide.style.transition = 'none';
             newSlide.style.transform = direction === 1
@@ -377,7 +383,7 @@
             newSlide.style.transform = 'translateX(0)';
             oldSlide.classList.remove('active');
 
-            currentHeroSlide = nextIndex;
+            currentHeroSlide = targetIndex;
 
             heroDots.forEach((dot, index) => {
                 dot.classList.toggle('active', index === currentHeroSlide);
@@ -388,6 +394,12 @@
             }, 450);
         }
 
+        function moveHero(direction) {
+            if (heroSlides.length < 2) return;
+            const nextIndex = (currentHeroSlide + direction + heroSlides.length) % heroSlides.length;
+            goToHeroSlide(nextIndex, direction);
+        }
+
         heroNext.addEventListener('click', () => moveHero(1));
         heroPrev.addEventListener('click', () => moveHero(-1));
 
@@ -396,7 +408,7 @@
                 if (isHeroMoving || index === currentHeroSlide) return;
 
                 const direction = index > currentHeroSlide ? 1 : -1;
-                moveHero(direction);
+                goToHeroSlide(index, direction);
             });
         });
 

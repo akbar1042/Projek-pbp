@@ -52,7 +52,7 @@
 		<section class="game-hero-card">
 			<div class="container">
 				<div class="game-identity">
-					<img id="gambarGame" src="" alt="Logo game" />
+					<img id="gambarGame" src="/assets/logo.png" alt="Logo game" />
 					<div>
 						<span class="section-kicker">HALAMAN TOP UP</span>
 						<h1 id="judul">Memuat game...</h1>
@@ -152,6 +152,8 @@
 						<div class="summary-product">
 							<img
 								id="gambarProductSummary"
+								src="/assets/logo.png"
+								alt="Logo produk"
 								style="height: 150px; width: 150px; display: none"
 							/>
 							<span>Produk</span><strong id="namaProduk">-</strong>
@@ -279,6 +281,15 @@
 			let metodeDipilih = null;
 			let transaksiAktif = null;
 			let promoAktif = null;
+			const paymentCards = [];
+
+			document.getElementById("searchForm")?.addEventListener("submit", (event) => {
+				event.preventDefault();
+				const q = document.getElementById("searchInput")?.value?.trim() || "";
+				window.location.href = q
+					? `/landing.html?q=${encodeURIComponent(q)}#games`
+					: "/landing.html#games";
+			});
 
 			const formAkun = document.getElementById("gameRequirement_Input");
 			const fee = document.getElementById("feeProduk");
@@ -471,9 +482,13 @@
 				btnCheckStatus.innerHTML =
 					'<i class="bi bi-hourglass-split"></i> Mengecek...';
 				try {
-					const res = await fetch(
-						`/api/midtrans/${encodeURIComponent(transaksiAktif.order_id)}`,
-					);
+					const statusToken = transaksiAktif.status_token || "";
+					const statusUrl = statusToken
+						? `/api/midtrans/${encodeURIComponent(transaksiAktif.order_id)}?token=${encodeURIComponent(statusToken)}`
+						: `/api/midtrans/${encodeURIComponent(transaksiAktif.order_id)}`;
+					const res = await fetch(statusUrl, {
+						credentials: "include",
+					});
 					const result = await res.json();
 					if (!res.ok) {
 						alert(result?.[0]?.message || "Gagal memeriksa status pembayaran.");
@@ -668,6 +683,54 @@
 				return Number(Math.min(Number(promoAktif.discount_value), subtotal).toFixed(2));
 			}
 
+			function syncPaymentMethodAvailability(afterDiscount) {
+				let selectedInvalidated = false;
+
+				paymentCards.forEach(({ card, element }) => {
+					if (!produkDipilih) {
+						card.disabled = true;
+						card.title = "Pilih produk terlebih dahulu";
+						return;
+					}
+
+					const feeFlat = Number(element.fee_flat) || 0;
+					const feePercent = Number(element.fee_percent) || 0;
+					const estimatedFee = Number((feeFlat + afterDiscount * feePercent).toFixed(2));
+					const estimatedTotal = Math.round(afterDiscount + estimatedFee);
+					const minAmount = Number(element.min) || 0;
+					const maxAmount =
+						element.max !== null && element.max !== undefined ? Number(element.max) : null;
+
+					const outOfBounds =
+						estimatedTotal < 1 ||
+						estimatedTotal < minAmount ||
+						(maxAmount !== null && estimatedTotal > maxAmount);
+
+					card.disabled = outOfBounds;
+					if (outOfBounds) {
+						card.title =
+							estimatedTotal < minAmount
+								? `Minimal transaksi ${rupiah(minAmount)}`
+								: maxAmount !== null && estimatedTotal > maxAmount
+									? `Maksimal transaksi ${rupiah(maxAmount)}`
+									: "Nominal tidak memenuhi syarat";
+						if (card.classList.contains("selected")) {
+							card.classList.remove("selected");
+							selectedInvalidated = true;
+						}
+					} else {
+						card.title = "";
+					}
+				});
+
+				if (selectedInvalidated) {
+					metodeDipilih = null;
+					const namaMetodeEl = document.getElementById("namaMetode");
+					if (namaMetodeEl) namaMetodeEl.textContent = "-";
+					orderNow.style.display = "none";
+				}
+			}
+
 			function updateRingkasan() {
 				const subtotal = Number(hargaProdukDipilih) || 0;
 				let diskon = 0;
@@ -694,6 +757,7 @@
 				diskonPromo.textContent = diskon > 0 ? `- ${rupiah(diskon)}` : "-";
 
 				const afterDiscount = Math.max(0, Number((subtotal - diskon).toFixed(2)));
+				syncPaymentMethodAvailability(afterDiscount);
 
 				if (!metodeDipilih) {
 					totalBayarNumerik = Math.round(afterDiscount);
@@ -869,59 +933,87 @@
 				const params = new URLSearchParams(window.location.search);
 				const gameId = params.get("id");
 
-				try {
-					const product = await fetch(`/api/games/${gameId}`);
-					const paymentMethod = await fetch("/api/paymentMethod");
+				if (!gameId || !/^\d+$/.test(gameId) || Number(gameId) <= 0) {
+					judul.textContent = "Game tidak ditemukan";
+					publisher.textContent = "Silakan pilih game dari halaman beranda.";
+					daftarProduk.innerHTML =
+						'<p class="empty-state">Parameter game tidak valid. <a class="text-link" href="/landing.html#games">Kembali ke daftar game</a></p>';
+					return;
+				}
 
-					if (!product.ok) throw new Error("Terjadi kesalahan di server");
+				try {
+					const [product, paymentMethod] = await Promise.all([
+						fetch(`/api/games/${encodeURIComponent(gameId)}`),
+						fetch("/api/paymentMethod"),
+					]);
+
+					if (!product.ok) {
+						throw new Error(
+							product.status === 404
+								? "Game tidak ditemukan atau sedang nonaktif."
+								: "Gagal memuat data game dari server.",
+						);
+					}
 					const dataProduct = await product.json();
 					const dataMethod = await paymentMethod.json();
-					const gameData = dataProduct[0].payload;
-					const paymentData = dataMethod[0].payload;
+					const gameData = dataProduct?.[0]?.payload || [];
+					const paymentData = dataMethod?.[0]?.payload || [];
+					if (!gameData[0]) {
+						throw new Error("Data game tidak ditemukan.");
+					}
 					gameAktif = gameData[0];
 
-					gambar.src = gameData[0].thumbnail_url;
+					if (gameData[0].thumbnail_url) {
+						gambar.src = gameData[0].thumbnail_url;
+					} else {
+						gambar.style.display = "none";
+					}
 					gambar.alt = gameData[0].name;
 					judul.textContent = gameData[0].name;
 					publisher.textContent = gameData[0].publisher || "";
 
 					const userIdLabel = gameData[0].user_id_label || "User ID";
 					const butuhZone = Number(gameData[0].requires_zone_id) === 1;
-					formAkun.innerHTML = `
-            <div class="form-group">
-              <label for="userId">${userIdLabel}</label>
-              <input
-                type="text"
-                id="userId"
-                name="userId"
-                placeholder="Masukkan ${userIdLabel}"
-                required
-              />
-            </div>
-            ${
-							butuhZone
-								? `
-            <div class="form-group">
-              <label for="zoneId">Zone ID</label>
-              <input
-                type="text"
-                id="zoneId"
-                name="zoneId"
-                placeholder="Masukkan Zone ID"
-                required
-              />
-            </div>
-            `
-								: ""
-						}
-            <button
-              type="submit"
-              id="cekAkun"
-              class="button-cekid ${butuhZone ? "full-span" : "align-end"}"
-            >
-              <i class="bi bi-search"></i> Cek Akun
-            </button>
-          `;
+
+					formAkun.innerHTML = "";
+					const userGroup = document.createElement("div");
+					userGroup.className = "form-group";
+					const userLabel = document.createElement("label");
+					userLabel.htmlFor = "userId";
+					userLabel.textContent = userIdLabel;
+					const userInput = document.createElement("input");
+					userInput.type = "text";
+					userInput.id = "userId";
+					userInput.name = "userId";
+					userInput.placeholder = `Masukkan ${userIdLabel}`;
+					userInput.maxLength = 30;
+					userInput.required = true;
+					userGroup.append(userLabel, userInput);
+					formAkun.appendChild(userGroup);
+
+					if (butuhZone) {
+						const zoneGroup = document.createElement("div");
+						zoneGroup.className = "form-group";
+						const zoneLabel = document.createElement("label");
+						zoneLabel.htmlFor = "zoneId";
+						zoneLabel.textContent = "Zone ID";
+						const zoneInput = document.createElement("input");
+						zoneInput.type = "text";
+						zoneInput.id = "zoneId";
+						zoneInput.name = "zoneId";
+						zoneInput.placeholder = "Masukkan Zone ID";
+						zoneInput.maxLength = 10;
+						zoneInput.required = true;
+						zoneGroup.append(zoneLabel, zoneInput);
+						formAkun.appendChild(zoneGroup);
+					}
+
+					const cekBtn = document.createElement("button");
+					cekBtn.type = "submit";
+					cekBtn.id = "cekAkun";
+					cekBtn.className = `button-cekid ${butuhZone ? "full-span" : "align-end"}`;
+					cekBtn.innerHTML = '<i class="bi bi-search"></i> Cek Akun';
+					formAkun.appendChild(cekBtn);
 
 					formAkun.querySelectorAll("input").forEach((inputEl) => {
 						inputEl.addEventListener("input", resetStatusAkun);
@@ -937,8 +1029,6 @@
 						cekAkun(gameData[0], userIdVal, zoneIdVal);
 					});
 
-					console.log("Data dari backend:", gameData);
-
 					const grupProduk = new Map();
 					gameData.slice(1).forEach((element) => {
 						const namaKategori = element.kategori || "Lainnya";
@@ -949,6 +1039,10 @@
 					});
 
 					daftarProduk.innerHTML = "";
+					if (grupProduk.size === 0) {
+						daftarProduk.innerHTML =
+							'<p class="empty-state">Belum ada produk tersedia untuk game ini.</p>';
+					}
 					let indeksKategori = 0;
 
 					grupProduk.forEach((items, namaKategori) => {
@@ -976,21 +1070,27 @@
 								produkDipilih = element;
 								hargaProdukDipilih = Number(element.harga);
 								belumPilih.textContent = "";
-								gambarProductSummary.src = element.url;
-								gambarProductSummary.style.display = "inline";
+								if (element.url) {
+									gambarProductSummary.src = element.url;
+									gambarProductSummary.style.display = "inline";
+								} else {
+									gambarProductSummary.src = "/assets/logo.png";
+									gambarProductSummary.style.display = "none";
+								}
 								namaProduk.textContent = element.nama_produk;
 								hargaProduk.textContent = rupiah(hargaProdukDipilih);
 
 								updateRingkasan();
-
-								document
-									.querySelectorAll(".btnPayment")
-									.forEach((btn) => (btn.disabled = false));
 							});
 
-							img.src = element.url || "";
-							img.alt = element.nama_produk;
-							img.loading = "lazy";
+							if (element.url) {
+								img.src = element.url;
+								img.alt = element.nama_produk;
+								img.loading = "lazy";
+							} else {
+								img.alt = "";
+								img.style.display = "none";
+							}
 
 							nama_produk.textContent = element.nama_produk;
 							harga_produk.textContent = rupiah(element.harga);
@@ -1038,7 +1138,10 @@
 							card.className = "btnPayment payment-option";
 							card.disabled = true;
 
+							paymentCards.push({ card, element });
+
 							card.addEventListener("click", () => {
+								if (card.disabled) return;
 								document
 									.querySelectorAll(".btnPayment")
 									.forEach((item) => item.classList.remove("selected"));
@@ -1074,6 +1177,10 @@
 					});
 				} catch (error) {
 					console.error("Gagal mengambil data: ", error);
+					judul.textContent = "Gagal memuat game";
+					publisher.textContent = error.message || "Terjadi kesalahan saat memuat halaman.";
+					daftarProduk.innerHTML =
+						'<p class="empty-state">Tidak dapat memuat daftar produk. <a class="text-link" href="/landing.html#games">Kembali ke beranda</a></p>';
 				}
 			}
 

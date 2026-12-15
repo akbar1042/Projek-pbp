@@ -1,21 +1,51 @@
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
+const REQUIRED_SECRETS = [
+    'ACCESS_TOKEN',
+    'REFRESH_TOKEN',
+    'MIDTRANS_SERVER_KEY',
+    'MIDTRANS_CLIENT_KEY',
+];
+const missingSecrets = REQUIRED_SECRETS.filter((key) => !process.env[key] || !String(process.env[key]).trim());
+if (missingSecrets.length > 0) {
+    const msg = `Environment variable wajib belum diisi: ${missingSecrets.join(', ')}`;
+    if (process.env.IS_PRODUCTION === 'true') {
+        console.error(`[FATAL] ${msg}`);
+        process.exit(1);
+    } else {
+        console.warn(`[WARN] ${msg}`);
+    }
+}
+
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 
-const { getAllowedOrigins } = require('./middleware');
+const response = require('./utils');
+const { getAllowedOrigins, securityHeaders } = require('./middleware');
 const gamesRouter = require('./router/games');
 const paymentMethodRouter = require('./router/paymentMethod');
 const midtransRouter = require('./router/midtrans');
 const usersRouter = require('./router/user');
 const adminRouter = require('./router/admin');
 const landingRouter = require('./router/landing');
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.set('trust proxy', 1);
+app.disable('x-powered-by');
+
+const rawTrustProxy = String(process.env.TRUST_PROXY || '0').trim().toLowerCase();
+if (rawTrustProxy === 'true') {
+    app.set('trust proxy', true);
+} else if (/^\d+$/.test(rawTrustProxy) && Number(rawTrustProxy) > 0) {
+    app.set('trust proxy', Number(rawTrustProxy));
+} else {
+    app.set('trust proxy', false);
+}
+
+app.use(securityHeaders);
 
 const allowedOrigins = getAllowedOrigins();
 app.use(cors({
@@ -31,7 +61,7 @@ app.use(cors({
 }));
 
 app.use(cookieParser());
-app.use(express.json());
+app.use(express.json({ limit: '100kb' }));
 app.use(express.static(path.join(__dirname, '../public')));
 
 app.get('/', (req, res) => {
@@ -44,6 +74,18 @@ app.use('/api/midtrans', midtransRouter);
 app.use('/api/users', usersRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/landing', landingRouter);
+
+app.use((err, req, res, next) => {
+    if (!err) return next();
+    if (err.message === 'Origin tidak diizinkan oleh CORS') {
+        return response(403, null, 'Origin tidak diizinkan', res);
+    }
+    if (err.type === 'entity.parse.failed' || err instanceof SyntaxError) {
+        return response(400, null, 'Format JSON tidak valid', res);
+    }
+    console.error('Unhandled error:', err);
+    return response(500, null, 'Terjadi kesalahan di server', res);
+});
 
 app.listen(PORT, () => {
     console.log(`Server berjalan di http://localhost:${PORT}`);

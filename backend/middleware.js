@@ -1,5 +1,6 @@
 const response = require('./utils');
 const jwt = require('jsonwebtoken');
+const db = require('./connection');
 
 function normalizeOrigin(origin) {
     return String(origin || '').trim().replace(/\/+$/, '');
@@ -26,21 +27,69 @@ function getAllowedOrigins() {
     return Array.from(origins);
 }
 
-const verifyAuth = (req, res, next) => {
+function securityHeaders(req, res, next) {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader(
+        'Content-Security-Policy',
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net data:; img-src 'self' https: data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    );
+
+    if (process.env.IS_PRODUCTION === 'true') {
+        res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+
+    return next();
+}
+
+function isSafeHttpOrRelativeUrl(rawUrl, { allowRelative = true } = {}) {
+    if (typeof rawUrl !== 'string') return false;
+    const trimmed = rawUrl.trim();
+    if (!trimmed) return false;
+
+    if (allowRelative && trimmed.startsWith('/')) {
+        return !trimmed.startsWith('//') && !trimmed.startsWith('/\\');
+    }
+
+    try {
+        const parsed = new URL(trimmed);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    } catch {
+        return false;
+    }
+}
+
+const verifyAuth = async (req, res, next) => {
     const token = req.cookies?.accessToken;
     if (!token) {
         return response(401, null, "Akses ditolak, token tidak ditemukan", res);
     }
 
+    let verified;
     try {
-        const verified = jwt.verify(token, process.env.ACCESS_TOKEN);
+        verified = jwt.verify(token, process.env.ACCESS_TOKEN);
+    } catch {
+        return response(401, null, "Access token tidak valid atau telah kadaluarsa", res);
+    }
+
+    try {
+        const [rows] = await db.execute(
+            'SELECT id_user, role FROM users WHERE id_user = ? LIMIT 1',
+            [verified.id_user]
+        );
+        if (rows.length === 0) {
+            return response(401, null, "Pengguna tidak ditemukan atau sesi tidak valid", res);
+        }
         req.user = {
-            id_user: verified.id_user,
-            role: verified.role,
+            id_user: rows[0].id_user,
+            role: rows[0].role,
         };
         return next();
     } catch (error) {
-        return response(401, null, "Access token tidak valid atau telah kadaluarsa", res);
+        console.error("Verify auth DB error:", error.message);
+        return response(500, null, "Terjadi kesalahan di server", res);
     }
 };
 
@@ -74,21 +123,37 @@ const authorizeRole = (...allowedRoles) => {
 };
 
 const checkOrigin = (req, res, next) => {
-    const origin = req.headers.origin;
-    if (!origin) {
-        return next();
+    if (req.headers['sec-fetch-site'] === 'cross-site') {
+        return response(403, null, "Origin tidak diizinkan", res);
     }
 
-    const normalizedOrigin = normalizeOrigin(origin);
     const host = req.get('host');
     const requestOrigin = host ? `${req.protocol}://${host}` : '';
     const allowedOrigins = getAllowedOrigins();
 
-    if (normalizedOrigin === requestOrigin || allowedOrigins.includes(normalizedOrigin)) {
-        return next();
+    const origin = req.headers.origin;
+    if (origin) {
+        const normalizedOrigin = normalizeOrigin(origin);
+        if (normalizedOrigin === requestOrigin || allowedOrigins.includes(normalizedOrigin)) {
+            return next();
+        }
+        return response(403, null, "Origin tidak diizinkan", res);
     }
 
-    return response(403, null, "Origin tidak diizinkan", res);
+    const referer = req.headers.referer;
+    if (referer) {
+        try {
+            const refererOrigin = normalizeOrigin(new URL(referer).origin);
+            if (refererOrigin === requestOrigin || allowedOrigins.includes(refererOrigin)) {
+                return next();
+            }
+        } catch {
+            // Referer tidak valid
+        }
+        return response(403, null, "Origin tidak diizinkan", res);
+    }
+
+    return next();
 };
 
 function createRateLimiter({
@@ -97,12 +162,14 @@ function createRateLimiter({
     message = "Terlalu banyak percobaan, coba lagi nanti",
 } = {}) {
     const hits = new Map();
+    let lastCleanup = 0;
 
     return (req, res, next) => {
         const now = Date.now();
         const key = req.ip || req.socket?.remoteAddress || 'unknown';
 
-        if (hits.size > 500) {
+        if (hits.size > 500 && now - lastCleanup > 60_000) {
+            lastCleanup = now;
             for (const [entryKey, entryVal] of hits.entries()) {
                 if (entryVal.resetAt <= now) {
                     hits.delete(entryKey);
@@ -127,6 +194,8 @@ function createRateLimiter({
 
 module.exports = {
     getAllowedOrigins,
+    securityHeaders,
+    isSafeHttpOrRelativeUrl,
     verifyAuth,
     optionalAuth,
     authorizeRole,

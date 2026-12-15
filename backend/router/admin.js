@@ -1,7 +1,7 @@
 const router = require('express').Router();
 const response = require('../utils');
 const db = require('../connection');
-const { verifyAuth, authorizeRole, checkOrigin } = require('../middleware');
+const { verifyAuth, authorizeRole, checkOrigin, isSafeHttpOrRelativeUrl } = require('../middleware');
 
 const VALID_TRX_STATUSES = ['pending', 'paid', 'processing', 'success', 'failed', 'expired', 'refunded'];
 const VALID_ROLES = ['customer', 'admin'];
@@ -189,19 +189,27 @@ router.post('/games', checkOrigin, async (req, res) => {
             user_id_label = 'User ID',
             requires_zone_id = 0,
             thumbnail_url = null,
+            banner_url = null,
             api_code = null,
             is_active = 1,
             default_category = 'Diamonds',
         } = req.body || {};
 
-        if (typeof name !== 'string' || !name || name === '') {
+        if (typeof name !== 'string' || !name.trim()) {
             return response(400, null, "Nama game wajib diisi", res);
         }
 
-        const cleanName = name.trim();
+        if (thumbnail_url !== null && String(thumbnail_url).trim() !== '' && !isSafeHttpOrRelativeUrl(String(thumbnail_url))) {
+            return response(400, null, "URL thumbnail tidak valid (hanya izinkan http/https atau path relatif /)", res);
+        }
+        if (banner_url !== null && String(banner_url).trim() !== '' && !isSafeHttpOrRelativeUrl(String(banner_url))) {
+            return response(400, null, "URL banner tidak valid (hanya izinkan http/https atau path relatif /)", res);
+        }
+
+        const cleanName = name.trim().slice(0, 100);
         const cleanSlug = (typeof slug === 'string' && slug.trim())
-            ? slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '')
-            : cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+            ? slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '').slice(0, 100)
+            : cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 100);
 
         if (!cleanSlug) {
             return response(400, null, "Slug game tidak valid", res);
@@ -212,8 +220,8 @@ router.post('/games', checkOrigin, async (req, res) => {
         const [insertGame] = await conn.execute(
             `INSERT INTO games (
                 name, slug, publisher, currency_name, user_id_label,
-                requires_zone_id, thumbnail_url, api_code, is_active
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                requires_zone_id, thumbnail_url, banner_url, api_code, is_active
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 cleanName,
                 cleanSlug,
@@ -221,8 +229,9 @@ router.post('/games', checkOrigin, async (req, res) => {
                 String(currency_name || 'Diamonds').trim().slice(0, 50),
                 String(user_id_label || 'User ID').trim().slice(0, 50),
                 Number(requires_zone_id) ? 1 : 0,
-                thumbnail_url ? String(thumbnail_url).trim().slice(0, 255) : null,
-                api_code ? String(api_code).trim().slice(0, 20) : null,
+                thumbnail_url && String(thumbnail_url).trim() ? String(thumbnail_url).trim().slice(0, 255) : null,
+                banner_url && String(banner_url).trim() ? String(banner_url).trim().slice(0, 255) : null,
+                api_code && String(api_code).trim() ? String(api_code).trim().slice(0, 20) : null,
                 Number(is_active) === 0 ? 0 : 1,
             ]
         );
@@ -260,12 +269,23 @@ router.patch('/games/:id', checkOrigin, async (req, res) => {
         const allowedFields = [
             'name',
             'publisher',
+            'currency_name',
             'user_id_label',
             'requires_zone_id',
             'thumbnail_url',
+            'banner_url',
             'api_code',
             'is_active',
         ];
+        const maxLengths = {
+            name: 100,
+            publisher: 100,
+            currency_name: 50,
+            user_id_label: 50,
+            thumbnail_url: 255,
+            banner_url: 255,
+            api_code: 20,
+        };
         const updates = [];
         const params = [];
         
@@ -281,8 +301,12 @@ router.patch('/games/:id', checkOrigin, async (req, res) => {
                     params.push(clean.slice(0, 100));
                 } else {
                     const val = req.body[field];
+                    const cleanVal = val === null || String(val).trim() === '' ? null : String(val).trim();
+                    if (cleanVal !== null && (field === 'thumbnail_url' || field === 'banner_url') && !isSafeHttpOrRelativeUrl(cleanVal)) {
+                        return response(400, null, `URL ${field} tidak valid`, res);
+                    }
                     updates.push(`${field} = ?`);
-                    params.push(val === null || String(val).trim() === '' ? null : String(val).trim());
+                    params.push(cleanVal === null ? null : cleanVal.slice(0, maxLengths[field] || 255));
                 }
             }
         }
@@ -413,6 +437,9 @@ router.post('/products', checkOrigin, async (req, res) => {
         if (!Number.isFinite(parsedCost) || parsedCost < 0 || !Number.isFinite(parsedPrice) || parsedPrice <= 0) {
             return response(400, null, "Harga modal dan harga jual harus angka yang valid", res);
         }
+        if (image_url !== null && String(image_url).trim() !== '' && !isSafeHttpOrRelativeUrl(String(image_url))) {
+            return response(400, null, "URL gambar produk tidak valid", res);
+        }
         
         const [catRows] = await db.execute(
             'SELECT id_category FROM product_categories WHERE id_category = ? LIMIT 1',
@@ -494,7 +521,10 @@ router.patch('/products/:id', checkOrigin, async (req, res) => {
             params.push(Math.max(0, parseInt(body.bonus_amount, 10) || 0));
         }
         if (Object.hasOwn(body, 'image_url')) {
-            const url = body.image_url ? String(body.image_url).trim().slice(0, 255) : null;
+            const url = body.image_url && String(body.image_url).trim() ? String(body.image_url).trim().slice(0, 255) : null;
+            if (url !== null && !isSafeHttpOrRelativeUrl(url)) {
+                return response(400, null, "URL gambar produk tidak valid", res);
+            }
             updates.push('image_url = ?');
             params.push(url);
         }
@@ -608,6 +638,8 @@ router.patch('/users/:id/role', checkOrigin, async (req, res) => {
         if (result.affectedRows === 0) {
             return response(404, null, "Pengguna tidak ditemukan", res);
         }
+
+        await db.execute('DELETE FROM refresh_tokens WHERE id_user = ?', [targetId]);
         
         return response(200, { id_user: targetId, role: String(role) }, "Role pengguna diperbarui", res);
     } catch (error) {
@@ -626,7 +658,7 @@ router.delete('/users/:id', checkOrigin, async(req,res)=>{
         }
         
         if (userId === Number(req.user.id_user)) {
-            return response(400, null, 'Tidak boleh menghapus akun admin', res);
+            return response(400, null, 'Tidak boleh menghapus akun sendiri', res);
         }
 
         const [result] = await db.execute(
@@ -759,6 +791,9 @@ router.post('/promos', checkOrigin, async(req,res)=>{
         if (discount_type === 'percent' && parsedValue > 100) {
             return response(400, null, "Persentase diskon tidak boleh diatas 100", res);
         }
+        if (banner_url !== null && String(banner_url).trim() !== '' && !isSafeHttpOrRelativeUrl(String(banner_url))) {
+            return response(400, null, "URL banner promo tidak valid", res);
+        }
 
         let gameRows = [];
         if (gameId !== null) {
@@ -789,7 +824,7 @@ router.post('/promos', checkOrigin, async(req,res)=>{
                 parsedStart,
                 parsedEnd,
                 Number(is_active) === 0 ? 0 : 1,
-                banner_url ? String(banner_url).trim().slice(0, 255) : null
+                banner_url && String(banner_url).trim() ? String(banner_url).trim().slice(0, 500) : null
             ]
         );
 
@@ -811,9 +846,23 @@ router.patch('/promos/:id', checkOrigin, async(req, res)=>{
             return response(400, null, 'ID promo tidak valid', res);
         }
 
+        const [existingRows] = await db.execute(
+            'SELECT discount_type, discount_value, start_at, end_at FROM promos WHERE id_promo = ? LIMIT 1',
+            [promoId]
+        );
+        if (existingRows.length === 0) {
+            return response(404, null, "Promo tidak ditemukan", res);
+        }
+        const existingPromo = existingRows[0];
+
         const updates = [];
         const params = [];
         const body = req.body || {};
+
+        let effectiveType = existingPromo.discount_type;
+        let effectiveValue = Number(existingPromo.discount_value);
+        let effectiveStart = new Date(existingPromo.start_at);
+        let effectiveEnd = new Date(existingPromo.end_at);
         
         if(Object.hasOwn(body, 'code')){
             const cleanCode = String(body.code || '').trim().toUpperCase();
@@ -829,24 +878,28 @@ router.patch('/promos/:id', checkOrigin, async(req, res)=>{
         if(Object.hasOwn(body, 'discount_type')){
             const cleanType = String(body.discount_type || '').trim();
             if (cleanType !== 'fixed' && cleanType !== 'percent' || !cleanType) {
-                return response(400, null, 'Tipe diskon harus <fixed> atau <percent>', res)
+                return response(400, null, 'Tipe diskon harus <fixed> atau <percent>', res);
             }
+            effectiveType = cleanType;
             updates.push('discount_type = ?');
             params.push(cleanType);
         }
         if(Object.hasOwn(body, 'discount_value')){
-            const parsedValue = Number(body.discount_value)
+            const parsedValue = Number(body.discount_value);
             if (!Number.isFinite(parsedValue) || parsedValue <= 0) {
                 return response(400, null, "Nilai diskon tidak valid", res);
             }
+            effectiveValue = parsedValue;
             updates.push('discount_value = ?');
             params.push(parsedValue);
         }
+        if (effectiveType === 'percent' && effectiveValue > 100) {
+            return response(400, null, "Persentase diskon tidak boleh diatas 100", res);
+        }
         if(Object.hasOwn(body, 'max_discount')){
-            if (typeof body.max_discount === 'string') {
-                return response(400, null, "Maks diskon harus angka", res);
-            }
-            const parsedMax = body.max_discount === null ? null : Number(body.max_discount); 
+            const rawMax = body.max_discount;
+            const isEmptyMax = rawMax === null || rawMax === undefined || String(rawMax).trim() === '';
+            const parsedMax = isEmptyMax ? null : Number(rawMax);
             if (parsedMax !== null && (!Number.isFinite(parsedMax) || parsedMax <= 0)) {
                 return response(400, null, "Maks diskon tidak valid", res);
             }
@@ -854,7 +907,7 @@ router.patch('/promos/:id', checkOrigin, async(req, res)=>{
             params.push(parsedMax);
         }
         if(Object.hasOwn(body, 'min_purchase')){
-            const parsedMin = Number(body.min_purchase)
+            const parsedMin = Number(body.min_purchase);
             if (!Number.isFinite(parsedMin) || parsedMin < 0) {
                 return response(400, null, "Min pembelian tidak valid", res);
             }
@@ -862,13 +915,18 @@ router.patch('/promos/:id', checkOrigin, async(req, res)=>{
             params.push(parsedMin);
         }
         if(Object.hasOwn(body, 'quota')){
-            const parsedQuota = Number(body.quota) ? Number(body.quota) : null;
-            if (parsedQuota !== null) {
+            const rawQuota = body.quota;
+            const isEmptyQuota = rawQuota === null || rawQuota === undefined || String(rawQuota).trim() === '';
+            if (isEmptyQuota) {
                 updates.push('quota = ?');
-                params.push(Math.max(0, parseInt(body.quota, 10) || 0));
-            } else{
+                params.push(null);
+            } else {
+                const parsedQuota = Number(rawQuota);
+                if (!Number.isInteger(parsedQuota) || parsedQuota < 1) {
+                    return response(400, null, "Kuota harus berupa bilangan bulat minimal 1 atau dikosongkan", res);
+                }
                 updates.push('quota = ?');
-                params.push(null)
+                params.push(parsedQuota);
             }
         }
         if(Object.hasOwn(body, 'used_count')){
@@ -878,29 +936,35 @@ router.patch('/promos/:id', checkOrigin, async(req, res)=>{
         if(Object.hasOwn(body, 'start_at')){
             const parsedStart = new Date(body.start_at);
             if (Number.isNaN(parsedStart.getTime())) {
-                console.error("Format tanggal tidak valid!");
                 return response(400, null, "Format tanggal tidak valid!", res);
             }
+            effectiveStart = parsedStart;
             updates.push('start_at = ?');
             params.push(parsedStart);
         }
         if(Object.hasOwn(body, 'end_at')){
             const parsedEnd = new Date(body.end_at);
             if (Number.isNaN(parsedEnd.getTime())) {
-                console.error("Format tanggal tidak valid!");
                 return response(400, null, "Format tanggal tidak valid!", res);
             }
+            effectiveEnd = parsedEnd;
             updates.push('end_at = ?');
             params.push(parsedEnd);
+        }
+        if (effectiveEnd <= effectiveStart) {
+            return response(400, null, "Tgl berakhir harus diatas tgl mulai", res);
         }
         if (Object.hasOwn(body, 'is_active')) {
             updates.push('is_active = ?');
             params.push(Number(body.is_active) ? 1 : 0);
         }
         if (Object.hasOwn(body, 'banner_url')) {
-            const cleanBanner = body.banner_url !== null ? String(body.banner_url).trim() : '';
+            const cleanBanner = body.banner_url !== null && body.banner_url !== undefined ? String(body.banner_url).trim() : '';
+            if (cleanBanner && !isSafeHttpOrRelativeUrl(cleanBanner)) {
+                return response(400, null, "URL banner promo tidak valid", res);
+            }
             updates.push('banner_url = ?');
-            params.push(cleanBanner ? cleanBanner.slice(0, 255) : null);
+            params.push(cleanBanner ? cleanBanner.slice(0, 500) : null);
         }
         
         if (updates.length === 0) {
@@ -990,6 +1054,7 @@ router.get('/product-categories', async(req, res)=>{
         return response(500, null, "Gagal memuat daftar kategori produk", res);
     }    
 })
+
 //iki ditambah raja
 async function findCategorySortOrderConflict(gameId, sortOrder, excludeCategoryId = null) {
     const params = [Number(gameId), Number(sortOrder)];
