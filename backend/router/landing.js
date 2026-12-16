@@ -23,7 +23,6 @@ router.get('/banners', async (req, res) => {
             LIMIT 2
         `);
 
-        // Mengambil maksimal 2 banner game
         const [games] = await db.execute(`
             SELECT
                 id_game,
@@ -34,7 +33,6 @@ router.get('/banners', async (req, res) => {
                 AND banner_url IS NOT NULL
                 AND banner_url <> ''
             ORDER BY id_game ASC
-            LIMIT 2
         `);
 
         // Menggabungkan banner promo dan banner game
